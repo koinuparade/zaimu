@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="財務道場">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>財務道場</title>
+</head>
+<body>
+<p id="m" style="font-family:sans-serif;padding:24px">読み込み中…</p>
+<script>
+// このファイルは読み込み役です。更新するのは app.html と questions.json だけです。
+fetch("app.html?t=" + Date.now(), {cache: "no-store"})
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(function (html) { document.open(); document.write(html); document.close(); })
+  .catch(function () { document.getElementById("m").textContent = "読み込めませんでした。通信を確かめて、もう一度開いてください。"; });
+</script>
+</body>
+</html>
