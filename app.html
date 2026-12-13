@@ -9,332 +9,488 @@
 <title>財務道場</title>
 <style>
 :root{
-  --sumi:#1c2330; --kami:#edf2f0; --shiro:#fbfcfb; --ai:#1f4e79; --ai-usu:#7fa3c4;
-  --yamabuki:#c9952b; --yamabuki-usu:#e6c987; --rokusho:#2f7d6b; --shu:#b8402a;
-  --nezu:#8b949c; --nezu-usu:#c9d0d3; --kei:#c4d0cc;
-  --mincho:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
-  --gothic:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;
+  --ink:#1b1b3a; --sun:#ffd84d; --white:#ffffff; --milk:#fff8dc;
+  --red:#ff5d73; --blue:#3aa0ff; --green:#2fbf71; --purple:#a66bff; --orange:#ff9f1c;
+  --line:#1b1b3a; --mute:#5b5b7a; --soft:#eef0ff;
+  --maru:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--kami);color:var(--sumi);font-family:var(--gothic);font-size:17px;line-height:1.75;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#app{max-width:860px;margin:0 auto;padding:20px 20px 64px}
-h1,h2{font-family:var(--mincho);font-weight:600;margin:0;line-height:1.35}
-h1{font-size:34px;letter-spacing:.06em}
-h2{font-size:25px}
-p{margin:0 0 .9em}
+body{margin:0;color:var(--ink);font-family:var(--maru);font-size:17px;line-height:1.7;
+  background:var(--sun) radial-gradient(circle at 12px 12px,rgba(255,255,255,.55) 3px,transparent 3.5px) 0 0/28px 28px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
+#app{max-width:860px;margin:0 auto;padding:16px 16px 72px}
+h1,h2,h3{margin:0;line-height:1.3;font-weight:800}
+h1{font-size:38px;letter-spacing:.04em}
+h2{font-size:24px}
+h3{font-size:17px}
+p{margin:0 0 .8em}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yamabuki);outline-offset:2px}
-.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;min-height:44px}
-.bar a,.linkbtn{background:none;border:0;padding:10px 0;color:var(--ai);text-decoration:underline;text-underline-offset:4px;font-size:15px}
-.primary{display:block;width:100%;background:var(--ai);color:#fff;border:0;border-radius:4px;padding:17px 20px;font-size:19px;font-weight:600;letter-spacing:.04em}
-.primary:disabled{background:var(--nezu)}
-.secondary{background:var(--shiro);border:1.5px solid var(--ai);color:var(--ai);border-radius:4px;padding:12px 18px;font-weight:600}
-.sheet{background:var(--shiro);border:1px solid var(--kei);border-radius:4px;padding:22px}
-.sheet + .sheet{margin-top:16px}
-.note{color:#56616b;font-size:15px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--purple);outline-offset:2px}
+.card{background:var(--white);border:3px solid var(--line);border-radius:18px;box-shadow:0 6px 0 var(--line);padding:18px}
+.card + .card{margin-top:18px}
+.bar{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-bottom:10px}
+.pill{background:var(--white);border:3px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--line)}
+a.pill{text-decoration:none;color:inherit}
+.btn{display:block;width:100%;border:3px solid var(--line);border-radius:16px;box-shadow:0 6px 0 var(--line);padding:16px 18px;font-size:19px;font-weight:800;background:var(--red);color:#fff;text-shadow:0 2px 0 rgba(27,27,58,.35);transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.btn.blue{background:var(--blue)} .btn.green{background:var(--green)} .btn.white{background:#fff;color:var(--ink);text-shadow:none}
+.btn:disabled{background:#c9c9d6;color:#fff}
+.btn small{display:block;font-size:14px;font-weight:700;opacity:.95}
+.note{color:var(--mute);font-size:14px}
+.err{color:#d11a3c;font-weight:800}
 /* ホーム */
-.home-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:10px 0 26px}
-.dan{font-family:var(--mincho);font-size:19px;border-left:4px solid var(--shu);padding-left:12px}
-.ledger{width:100%;border-collapse:collapse;margin:0 0 22px}
-.ledger th,.ledger td{border-bottom:1px solid var(--kei);padding:11px 4px;text-align:left;font-weight:400}
-.ledger td{text-align:right;font-family:var(--mincho);font-size:23px;font-variant-numeric:tabular-nums}
-.ledger small{font-family:var(--gothic);font-size:14px;color:#56616b;margin-left:4px}
-.week{display:flex;gap:8px;margin:0 0 24px}
-.week div{flex:1;text-align:center;font-size:13px;color:#56616b}
-.week i{display:block;height:9px;border-radius:2px;background:var(--nezu-usu);margin-bottom:5px}
-.week .done i{background:var(--rokusho)}
-.week .today{color:var(--sumi);font-weight:600}
+.hero{display:flex;gap:14px;align-items:center;margin:6px 0 16px}
+.hero .who{flex:1;min-width:0}
+.rank{font-weight:800;font-size:15px;background:var(--ink);color:var(--sun);display:inline-block;border-radius:8px;padding:2px 10px;margin-bottom:4px}
+.xp{height:18px;border:3px solid var(--line);border-radius:999px;background:#fff;overflow:hidden;margin-top:6px}
+.xp i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--green) 0 10px,#57d68f 10px 20px)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}
+.stat{background:#fff;border:3px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.stat b{display:block;font-size:26px;line-height:1.15}
+.stat span{font-size:12.5px;font-weight:700;color:var(--mute)}
+.two{display:grid;gap:14px}
+@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+.week{display:flex;gap:6px;margin:0 0 16px}
+.week div{flex:1;text-align:center;font-size:12.5px;font-weight:700}
+.week i{display:block;height:26px;border:3px solid var(--line);border-radius:9px;background:#fff;margin-bottom:3px}
+.week .done i{background:var(--green)}
+.week .today i{box-shadow:0 0 0 3px var(--white)}
+/* マップ */
+.map{display:grid;gap:12px}
+.node{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 5px 0 var(--line)}
+.node.lock{background:#e7e7ef;box-shadow:none;color:#8a8aa0}
+.node .nm{flex:1;min-width:0}
+.node .nm b{display:block;font-size:18px}
+.pips{display:flex;gap:5px}
+.pips i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);background:#fff}
+.pips i.ok{background:var(--green)} .pips i.ng{background:var(--red)}
+.crown{font-weight:800;font-size:13px;background:var(--sun);border:2.5px solid var(--line);border-radius:8px;padding:1px 8px}
+/* 社長 */
+.talk{display:flex;gap:12px;align-items:flex-start;margin:6px 0 16px}
+.talk .av{flex:none;text-align:center;width:92px}
+.talk .av .nm{font-size:12.5px;font-weight:800;line-height:1.25;margin-top:2px}
+.talk .av .ti{font-size:11.5px;color:var(--mute);line-height:1.25}
+.bubble{position:relative;flex:1;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 5px 0 var(--line);font-size:16.5px;line-height:1.75}
+.bubble:before{content:"";position:absolute;left:-13px;top:26px;border:8px solid transparent;border-right-color:var(--line);border-left:0;border-width:9px 13px 9px 0}
+.bubble:after{content:"";position:absolute;left:-8px;top:28px;border:7px solid transparent;border-right-color:#fff;border-left:0;border-width:7px 10px 7px 0}
 /* 問題 */
-.tagline{font-size:15px;color:#56616b;margin-bottom:6px}
-.story{font-family:var(--mincho);font-size:19px;border-left:4px solid var(--kei);padding:4px 0 4px 16px;margin:16px 0 22px}
-.figwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.qhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-size:13px;font-weight:800;border:2.5px solid var(--line);border-radius:8px;padding:1px 9px;background:var(--milk)}
+.q{font-size:22px;font-weight:800;line-height:1.45;margin:4px 0 14px}
+.opts{display:grid;gap:12px}
+@media(min-width:640px){.opts.g2{grid-template-columns:1fr 1fr}}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:3px solid var(--line);border-radius:16px;box-shadow:0 5px 0 var(--line);padding:12px 14px;font-size:18px;font-weight:800;line-height:1.4;transition:transform .06s,box-shadow .06s}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.opt .k{flex:none;width:38px;height:38px;border-radius:11px;border:3px solid var(--line);display:grid;place-items:center;color:#fff;font-size:18px;text-shadow:0 1px 0 rgba(27,27,58,.4)}
+.opt:nth-child(5n+1) .k{background:var(--red)} .opt:nth-child(5n+2) .k{background:var(--blue)} .opt:nth-child(5n+3) .k{background:var(--green)} .opt:nth-child(5n+4) .k{background:var(--purple)} .opt:nth-child(5n+5) .k{background:var(--orange)}
+.opt .sub{display:block;font-size:14px;font-weight:700;color:var(--mute)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt.right{background:#d9f7e6} .opt.wrong{background:#ffe0e5}
+.opt.dim{opacity:.55;box-shadow:none}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{border:3px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--soft)}
+.tile span{display:block;font-size:13px;font-weight:700}
+.tile b{font-size:24px;line-height:1.2}
+.tile em{display:block;font-style:normal;font-size:13px;font-weight:800;color:#0b7a43}
+.tile.abn{background:#ffe0e5} .tile.abn em{color:#d11a3c}
+.verdict{display:flex;align-items:center;gap:14px;margin:22px 0 12px}
+.badge{flex:none;width:78px;height:78px;border-radius:50%;border:4px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;background:var(--green);box-shadow:0 5px 0 var(--line);animation:pop .32s cubic-bezier(.3,1.6,.5,1)}
+.badge.ng{background:var(--red);font-size:17px}
+@keyframes pop{from{transform:scale(.2) rotate(-25deg)}}
+.gain{font-weight:800;color:#0b7a43}
+.gauge{margin:6px 0 14px}
+.grow{display:grid;grid-template-columns:86px 1fr 86px;gap:8px;align-items:center;margin:7px 0;font-size:14px;font-weight:800}
+.grow .tr{height:20px;border:3px solid var(--line);border-radius:999px;background:#fff;position:relative;overflow:hidden}
+.grow .tr i{position:absolute;top:0;bottom:0;left:0;border-radius:0 999px 999px 0}
+.grow .v{text-align:right;font-variant-numeric:tabular-nums}
+.src{font-size:12.5px;color:var(--mute);margin-top:10px;line-height:1.55}
+.src a{color:inherit}
+.explain{white-space:pre-line}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-20px;width:12px;height:18px;border:2px solid var(--line);border-radius:3px;animation:fall 1.1s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.badge,.confetti i{animation:none}.confetti{display:none}}
+/* 決算書 */
+.figwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 @media(min-width:700px){.figwrap{grid-template-columns:minmax(0,10fr) minmax(0,9fr)}}
 svg.fig{width:100%;height:auto;display:block}
-svg.fig text{font-family:var(--gothic)}
+svg.fig text{font-family:var(--maru);font-weight:700}
 .periods{display:flex;gap:8px;margin-bottom:10px}
-.periods button{background:var(--shiro);border:1.5px solid var(--kei);border-radius:4px;padding:8px 18px;font-size:15px}
-.periods button[aria-pressed="true"]{background:var(--sumi);border-color:var(--sumi);color:#fff}
+.periods button{background:#fff;border:3px solid var(--line);border-radius:10px;padding:6px 16px;font-size:15px;font-weight:800}
+.periods button[aria-pressed="true"]{background:var(--ink);color:#fff}
 table.nums{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-table.nums caption{text-align:left;font-weight:600;padding:0 0 4px}
-table.nums th{text-align:left;font-weight:400;padding:5px 0;border-bottom:1px solid var(--kei)}
-table.nums td{text-align:right;padding:5px 0 5px 10px;border-bottom:1px solid var(--kei);white-space:nowrap}
-table.nums thead th,table.nums thead td{font-size:13px;color:#56616b}
-table.nums tr.sum th,table.nums tr.sum td{font-weight:600;border-bottom:2px solid var(--sumi)}
-table.nums tr.sub th{padding-left:14px;color:#56616b}
-table.nums + table.nums{margin-top:18px}
-.up{color:var(--shu)} .down{color:var(--ai)}
-.q{font-family:var(--mincho);font-size:22px;font-weight:600;margin:26px 0 14px}
-.opts{display:grid;gap:10px}
-.opts button{text-align:left;background:var(--shiro);border:1.5px solid var(--kei);border-radius:4px;padding:15px 16px;font-size:17px;line-height:1.5}
-.opts button.right{border-color:var(--rokusho);background:#e3f0ec;font-weight:600}
-.opts button.wrong{border-color:var(--shu);background:#f6e4df}
-.opts button:disabled{cursor:default;color:var(--sumi)}
-label.f{display:block;font-weight:600;margin:16px 0 6px}
-textarea,input[type=text],input[type=password],input[type=url]{width:100%;font:inherit;color:inherit;background:var(--shiro);border:1.5px solid var(--kei);border-radius:4px;padding:12px}
+table.nums caption{text-align:left;font-weight:800;padding:0 0 4px}
+table.nums th{text-align:left;font-weight:500;padding:5px 0;border-bottom:2px solid #d9daf0}
+table.nums td{text-align:right;padding:5px 0 5px 10px;border-bottom:2px solid #d9daf0;white-space:nowrap}
+table.nums thead th,table.nums thead td{font-size:13px;color:var(--mute)}
+table.nums tr.sum th,table.nums tr.sum td{font-weight:800;border-bottom:3px solid var(--line)}
+table.nums tr.sub th{padding-left:14px;color:var(--mute)}
+table.nums + table.nums{margin-top:16px}
+.up{color:#d11a3c} .down{color:#1565c0}
+label.f{display:block;font-weight:800;margin:14px 0 6px}
+textarea,input[type=text],input[type=password],input[type=url]{width:100%;font:inherit;color:inherit;background:#fff;border:3px solid var(--line);border-radius:12px;padding:11px}
 textarea{min-height:92px;resize:vertical;line-height:1.6}
-.verdict{display:flex;align-items:center;gap:16px;margin:26px 0 12px}
-.stamp{flex:none;width:74px;height:74px;border:3px solid var(--shu);color:var(--shu);border-radius:50%;display:grid;place-items:center;font-family:var(--mincho);font-weight:600;font-size:21px;transform:rotate(-9deg);animation:stamp .28s ease-out}
-.stamp.miss{border-color:var(--nezu);color:#56616b;font-size:17px}
-@keyframes stamp{from{transform:rotate(-9deg) scale(1.7);opacity:0}}
-@media(prefers-reduced-motion:reduce){.stamp{animation:none}}
-.explain{white-space:pre-line}
-.fb h3{font-size:16px;margin:16px 0 4px}
+.fb h3{margin:14px 0 4px}
 .fb ul{margin:0;padding-left:1.2em}
-.err{color:var(--shu);font-weight:600}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row .btn{flex:1;min-width:180px}
+table.scroll{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+table.scroll th{text-align:left;padding:6px 0;border-bottom:2px solid #d9daf0;font-weight:700}
+table.scroll td{text-align:right;padding:6px 0 6px 8px;border-bottom:2px solid #d9daf0;font-weight:800}
+table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);font-weight:700}
 .hist{width:100%;border-collapse:collapse;font-size:15px}
-.hist td{padding:9px 4px;border-bottom:1px solid var(--kei)}
-.hist td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.hist td{padding:8px 4px;border-bottom:2px solid #d9daf0}
+.hist td:last-child{text-align:right;font-weight:800}
 </style>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
 <script>
 "use strict";
-const APP_VERSION = "v1";
+const APP_VERSION = "v2";
 const KEY = "zaimu.v1";
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => (n < 0 ? "△" : "") + Math.abs(n).toLocaleString("ja-JP");
-const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
-const dayShift = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const today = () => iso(new Date());
+const dayShift = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); };
+const reduced = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 let S = load();
-let BANK = [];
-let cur = null; // {q, started, period, order, done}
+let D = null;          // questions.json
+let cur = null;        // 出題中の状態
 
 function load(){
-  try { return Object.assign({answers:[], queue:[], gasUrl:"", secret:"", portalUrl:""}, JSON.parse(localStorage.getItem(KEY) || "{}")); }
-  catch(e){ return {answers:[], queue:[], gasUrl:"", secret:"", portalUrl:""}; }
+  const base = {answers:[], queue:[], gasUrl:"", secret:"", portalUrl:""};
+  try { return Object.assign(base, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){ return base; }
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 
-/* ---------- 成績 ---------- */
+/* ---------- 成績と成長 ---------- */
+const RANKS = ["見習い","帳簿番","手代","番頭","大番頭","目利き","大目利き","相場の達人"];
+function xpOf(a){
+  if (typeof a.xp === "number") return a.xp;
+  if (a.type === "essay") return Math.round((a.score || 0) / 5);
+  return a.ok ? 15 : 3;
+}
 function stats(){
   const days = new Set(S.answers.map(a => a.date));
   let streak = 0, d = today();
   if (!days.has(d)) d = dayShift(d, -1);
   while (days.has(d)) { streak++; d = dayShift(d, -1); }
   const ch = S.answers.filter(a => a.type === "choice");
-  const es = S.answers.filter(a => a.type === "essay" && typeof a.score === "number");
-  const doneIds = new Set(S.answers.map(a => a.id));
-  return {
-    streak, days,
-    choiceN: ch.length, choiceRate: ch.length ? Math.round(ch.filter(a => a.ok).length / ch.length * 100) : null,
-    essayN: es.length, essayAvg: es.length ? Math.round(es.reduce((s,a) => s + a.score, 0) / es.length) : null,
-    doneIds, doneToday: days.has(today())
-  };
-}
-function nextQuestion(){
-  const st = stats();
-  return BANK.find(q => !st.doneIds.has(q.id)) || null;
-}
-function reviewQuestion(){
-  const wrong = [];
+  const xp = S.answers.reduce((s,a) => s + xpOf(a), 0);
+  const lv = Math.floor(xp / 100) + 1;
+  const first = {};           // 問題ごとの最初の回答
   const last = {};
-  S.answers.forEach(a => { last[a.id] = a; });
-  BANK.forEach(q => { const a = last[q.id]; if (a && ((a.type === "choice" && !a.ok) || (a.type === "essay" && (a.score ?? 0) < 70))) wrong.push(q); });
-  return wrong[0] || null;
+  S.answers.forEach(a => { if (!(a.id in first)) first[a.id] = a; last[a.id] = a; });
+  let combo = 0;
+  for (let i = S.answers.length - 1; i >= 0; i--) { const a = S.answers[i]; if (a.type !== "choice") continue; if (a.ok) combo++; else break; }
+  return {days, streak, xp, lv, rank: RANKS[Math.min(lv, RANKS.length) - 1], into: xp % 100,
+    rate: ch.length ? Math.round(ch.filter(a => a.ok).length / ch.length * 100) : null, n: ch.length,
+    first, last, combo, doneToday: days.has(today())};
+}
+function stageState(st, sx){
+  const qs = D.drill.filter(q => q.stage === st.id);
+  const res = qs.map(q => sx.last[q.id] ? (sx.last[q.id].ok ? "ok" : "ng") : "");
+  const answered = res.filter(Boolean).length;
+  return {qs, res, answered, cleared: answered === qs.length, perfect: res.every(r => r === "ok"), next: qs.find(q => !sx.last[q.id]) || null};
+}
+function unlocked(i, sx){ return i === 0 || stageState(D.stages[i-1], sx).cleared; }
+function nextDrill(sx){
+  for (let i = 0; i < D.stages.length; i++) { const ss = stageState(D.stages[i], sx); if (!ss.cleared) return unlocked(i, sx) ? {st: D.stages[i], q: ss.next} : null; }
+  return null;
+}
+function nextMain(sx){ return D.questions.find(q => !sx.last[q.id]) || null; }
+
+/* ---------- 社長の似顔絵 ---------- */
+function avatar(ch, size, mystery){
+  const s = size || 84, I = "#1b1b3a";
+  if (mystery || !ch) return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" role="img" aria-label="なぞの社長"><circle cx="50" cy="50" r="46" fill="#c9c9d6" stroke="${I}" stroke-width="4"/><path d="M14 100c2-22 18-30 36-30s34 8 36 30z" fill="${I}"/><ellipse cx="50" cy="46" rx="22" ry="25" fill="${I}"/><text x="50" y="58" text-anchor="middle" font-size="34" font-weight="800" fill="#ffd84d">？</text></svg>`;
+  const h = ch.hc, sk = ch.skin;
+  let hair = "", acc = "";
+  switch (ch.hair) {
+    case "short": hair = `<path d="M27 44c-2-22 12-30 23-30s25 8 23 30c-4-9-8-14-23-14s-19 5-23 14z" fill="${h}"/>`; break;
+    case "flat": hair = `<path d="M28 42V24h44v18c-5-7-10-9-22-9s-17 2-22 9z" fill="${h}"/>`; break;
+    case "bald": hair = `<path d="M27 48c-3-6-2-12 1-15 0 6 1 10 3 14zM73 48c3-6 2-12-1-15 0 6-1 10-3 14z" fill="${h}"/>`; break;
+    case "bob": hair = `<path d="M24 62c-4-30 8-48 26-48s30 18 26 48h-9c2-16-1-28-17-28s-19 12-17 28z" fill="${h}"/>`; break;
+    case "bun": hair = `<circle cx="50" cy="13" r="9" fill="${h}"/><path d="M27 46c-3-22 10-30 23-30s26 8 23 30c-5-10-9-14-23-14s-18 4-23 14z" fill="${h}"/>`; break;
+    case "mash": hair = `<path d="M25 50c-5-26 9-37 25-37s30 11 25 37c-2-6-4-9-6-11-6 3-12 4-19 4s-13-1-19-4c-2 2-4 5-6 11z" fill="${h}"/>`; break;
+    case "updo": hair = `<ellipse cx="50" cy="16" rx="15" ry="9" fill="${h}"/><path d="M27 47c-3-22 10-29 23-29s26 7 23 29c-5-11-9-13-23-13s-18 2-23 13z" fill="${h}"/>`; break;
+    case "perm": hair = [[30,34],[38,22],[50,18],[62,22],[70,34],[26,46],[74,46]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${h}"/>`).join(""); break;
+    case "long": hair = `<path d="M22 84c-6-40 6-70 28-70s34 30 28 70H67c3-24 2-50-17-50S30 60 33 84z" fill="${h}"/>`; break;
+  }
+  const band = (c, knot) => `<path d="M27 37c8-5 38-5 46 0v7c-8-5-38-5-46 0z" fill="${c}" stroke="${I}" stroke-width="2.5"/>` + (knot ? `<path d="M72 38l9-5v6l-6 2 7 5-6 3z" fill="${c}" stroke="${I}" stroke-width="2.5" stroke-linejoin="round"/>` : "");
+  switch (ch.acc) {
+    case "hachimaki": acc = band("#ffffff", true); break;
+    case "twist": acc = band("#3aa0ff", true); break;
+    case "towel": acc = `<path d="M26 40c2-18 12-25 24-25s22 7 24 25c-8-5-40-5-48 0z" fill="#fff" stroke="${I}" stroke-width="2.5"/>`; break;
+    case "helmet": acc = `<path d="M24 42c0-20 12-29 26-29s26 9 26 29z" fill="#ffd84d" stroke="${I}" stroke-width="3"/><path d="M20 42h60v5H20z" fill="#ffd84d" stroke="${I}" stroke-width="3"/><path d="M47 14h6v14h-6z" fill="#2fbf71" stroke="${I}" stroke-width="2"/>`; break;
+    case "cap": acc = `<path d="M26 40c0-19 11-27 24-27s24 8 24 27c-8-4-40-4-48 0z" fill="#fff" stroke="${I}" stroke-width="3"/>`; break;
+    case "capb": acc = `<path d="M27 40c0-18 10-26 23-26s23 8 23 26z" fill="#3aa0ff" stroke="${I}" stroke-width="3"/><path d="M27 40c14-3 36-3 54 3-12 3-36 3-54-3z" fill="#1b1b3a"/>`; break;
+    case "glasses": acc = `<g fill="rgba(255,255,255,.55)" stroke="${I}" stroke-width="3"><rect x="31" y="45" width="15" height="12" rx="4"/><rect x="54" y="45" width="15" height="12" rx="4"/></g><path d="M46 50h8" stroke="${I}" stroke-width="3"/>`; break;
+    case "goggles": acc = `<path d="M27 30h46v9H27z" fill="#555" stroke="${I}" stroke-width="2.5"/><g fill="#bfe6ff" stroke="${I}" stroke-width="2.5"><circle cx="40" cy="34" r="6"/><circle cx="60" cy="34" r="6"/></g>`; break;
+    case "mustache": acc = `<path d="M38 64c4-5 9-4 12-1 3-3 8-4 12 1-5 3-9 2-12 0-3 2-7 3-12 0z" fill="${h === "#555" ? "#555" : h}" stroke="${I}" stroke-width="1.5"/>`; break;
+    case "kanzashi": acc = `<path d="M60 8l16 10" stroke="#ffd84d" stroke-width="4" stroke-linecap="round"/><circle cx="77" cy="19" r="4.5" fill="#ff5d73" stroke="${I}" stroke-width="2"/>`; break;
+    case "pearl": acc = [38,44,50,56,62].map((x,i) => `<circle cx="${x}" cy="${83 + [0,3,4,3,0][i]}" r="3.2" fill="#fff" stroke="${I}" stroke-width="1.5"/>`).join(""); break;
+    case "earring": acc = `<circle cx="27" cy="62" r="4" fill="#ffd84d" stroke="${I}" stroke-width="2"/><circle cx="73" cy="62" r="4" fill="#ffd84d" stroke="${I}" stroke-width="2"/>`; break;
+    case "apron": acc = `<path d="M36 100V84l14 6 14-6v16z" fill="#fff" stroke="${I}" stroke-width="3"/>`; break;
+  }
+  const mouth = ch.acc === "mustache" ? `<path d="M45 69c3 2 7 2 10 0" fill="none" stroke="${I}" stroke-width="2.5" stroke-linecap="round"/>` : `<path d="M42 64c4 6 12 6 16 0" fill="none" stroke="${I}" stroke-width="3" stroke-linecap="round"/>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" role="img" aria-label="${esc(ch.name)}">
+    <circle cx="50" cy="50" r="46" fill="${ch.bg}" stroke="${I}" stroke-width="4"/>
+    <clipPath id="c${s}"><circle cx="50" cy="50" r="44"/></clipPath>
+    <g clip-path="url(#c${s})">
+      ${ch.hair === "long" || ch.hair === "bob" ? hair : ""}
+      <path d="M12 104c2-22 18-28 38-28s36 6 38 28z" fill="${I}"/>
+      <path d="M43 70h14v12H43z" fill="${sk}" stroke="${I}" stroke-width="3"/>
+      <ellipse cx="50" cy="48" rx="22" ry="25" fill="${sk}" stroke="${I}" stroke-width="3"/>
+      ${ch.hair === "long" || ch.hair === "bob" ? `<path d="M29 40c4-14 12-18 21-18s17 4 21 18c-8-6-13-8-21-8s-13 2-21 8z" fill="${h}"/>` : hair}
+      <circle cx="41" cy="51" r="3" fill="${I}"/><circle cx="59" cy="51" r="3" fill="${I}"/>
+      <ellipse cx="34" cy="59" rx="4" ry="2.5" fill="#ff9aa8" opacity=".7"/><ellipse cx="66" cy="59" rx="4" ry="2.5" fill="#ff9aa8" opacity=".7"/>
+      ${mouth}${acc}
+    </g></svg>`;
+}
+function talk(ch, text, mystery){
+  return `<div class="talk"><div class="av">${avatar(ch, 84, mystery)}<div class="nm">${mystery ? "？？？" : esc(ch.name)}</div><div class="ti">${mystery ? "なぞの社長" : esc(ch.title) + "<br>" + ch.age + "歳"}</div></div><div class="bubble">${esc(text)}</div></div>`;
 }
 
 /* ---------- 画面：ホーム ---------- */
 function viewHome(){
   cur = null;
-  const st = stats();
-  const next = nextQuestion();
-  const rev = reviewQuestion();
-  const lv = next ? next.lv : (BANK.length ? BANK[BANK.length-1].lv : 1);
-  const lvQs = BANK.filter(q => q.lv === lv);
-  const lvDone = lvQs.filter(q => st.doneIds.has(q.id)).length;
+  const sx = stats(), nd = nextDrill(sx), nm = nextMain(sx);
+  const cleared = D.stages.filter(st => stageState(st, sx).cleared).length;
   const wd = ["日","月","火","水","木","金","土"];
   let week = "";
-  for (let i = 6; i >= 0; i--) {
-    const d = dayShift(today(), -i);
-    const w = wd[new Date(d + "T12:00:00").getDay()];
-    week += `<div class="${st.days.has(d) ? "done" : ""} ${i === 0 ? "today" : ""}"><i></i>${w}</div>`;
-  }
-  const lvName = {1:"絵にする",2:"診断する",3:"見抜く",4:"設計する",5:"語る"}[lv] || "";
+  for (let i = 6; i >= 0; i--) { const d = dayShift(today(), -i); week += `<div class="${sx.days.has(d) ? "done" : ""} ${i === 0 ? "today" : ""}"><i></i>${wd[new Date(d + "T12:00:00").getDay()]}</div>`; }
+  const mainDone = D.questions.filter(q => sx.last[q.id]).length;
   $("#app").innerHTML = `
-    <div class="bar">
-      ${S.portalUrl ? `<a href="${esc(S.portalUrl)}">ポータルへ戻る</a>` : `<span></span>`}
-      <button class="linkbtn" data-act="settings">設定</button>
+    <div class="bar">${S.portalUrl ? `<a class="pill" href="${esc(S.portalUrl)}">ポータルへ</a>` : `<span></span>`}<button class="pill" data-act="settings">設定</button></div>
+    <div class="hero"><div class="who"><span class="rank">Lv${sx.lv} ${esc(sx.rank)}</span><h1>財務道場</h1>
+      <div class="xp" role="img" aria-label="次のレベルまで${100 - sx.into}"><i style="width:${sx.into}%"></i></div><div class="note" style="font-weight:700;color:var(--ink)">次のレベルまで あと${100 - sx.into}</div></div>${nd ? avatar(D.charas[nd.st.chara], 96) : ""}</div>
+    <div class="stats"><div class="stat"><b>${sx.streak}</b><span>日連続</span></div><div class="stat"><b>${sx.rate === null ? "—" : sx.rate + "<small style='font-size:15px'>%</small>"}</b><span>正答率</span></div><div class="stat"><b>${cleared}<small style="font-size:15px">/${D.stages.length}</small></b><span>制覇した業種</span></div></div>
+    <div class="week" aria-label="直近7日">${week}</div>
+    <div class="two">
+      ${nd ? `<button class="btn" data-act="quest">相場クエストに挑む<small>${esc(nd.st.name)}の${esc(D.charas[nd.st.chara].name)}社長が待っている</small></button>` : `<button class="btn" data-act="map">相場クエストは全制覇！<small>地図から解き直せます</small></button>`}
+      ${nm ? `<button class="btn blue" data-act="main">決算書を読みとく<small>本編 ${mainDone}/${D.questions.length}問</small></button>` : `<button class="btn blue" data-act="mainlist">決算書を読みとく<small>本編は全問クリア。解き直す</small></button>`}
     </div>
-    <div class="home-head">
-      <h1>財務道場</h1>
-      <div class="dan">Lv${lv} ${esc(lvName)}</div>
-    </div>
-    <div class="week" aria-label="直近7日の稽古">${week}</div>
-    <table class="ledger">
-      <tr><th>連続</th><td>${st.streak}<small>日</small></td></tr>
-      <tr><th>Lv${lv}の進み具合</th><td>${lvDone}<small>/ ${lvQs.length}問</small></td></tr>
-      <tr><th>選択式の正答率</th><td>${st.choiceRate === null ? "—" : st.choiceRate + "<small>%（" + st.choiceN + "問）</small>"}</td></tr>
-      <tr><th>記述の平均点</th><td>${st.essayAvg === null ? "—" : st.essayAvg + "<small>点（" + st.essayN + "問）</small>"}</td></tr>
-    </table>
-    ${next
-      ? `<button class="primary" data-act="start">${st.doneToday ? "もう1問解く" : "今日の1問を解く"}</button>`
-      : `<div class="sheet"><p>用意した問題をすべて解きました。Claudeに次の問題の追加を頼んでください。</p></div>`}
-    <div class="row">
-      ${rev ? `<button class="secondary" data-act="review">間違えた問題を解き直す</button>` : ""}
-      ${S.answers.length ? `<button class="secondary" data-act="history">これまでの記録</button>` : ""}
-    </div>
-    ${S.gasUrl ? "" : `<p class="note" style="margin-top:22px">記録先が未設定です。記述は自己採点になり、成績はこの端末にだけ残ります。設定から記録先を登録できます。</p>`}
-    ${S.queue.length ? `<p class="note">未送信の記録が${S.queue.length}件あります。次に解いたときに再送します。</p>` : ""}
-    <p class="note" style="margin-top:22px">${APP_VERSION}　問題${BANK.length}問</p>`;
+    <div class="row"><button class="btn white" data-act="map">業種の地図</button><button class="btn white" data-act="scrolls">相場の巻物</button>${S.answers.length ? `<button class="btn white" data-act="history">記録</button>` : ""}</div>
+    ${S.gasUrl ? "" : `<p class="note" style="margin-top:18px;color:var(--ink)">記録先が未設定です。成績はこの端末にだけ残ります。設定から登録できます。</p>`}
+    ${S.queue.length ? `<p class="note" style="color:var(--ink)">未送信の記録が${S.queue.length}件あります。次に解いたときに再送します。</p>` : ""}
+    <p class="note" style="margin-top:18px;color:var(--ink)">${APP_VERSION}　相場クエスト${D.drill.length}問　本編${D.questions.length}問</p>`;
 }
 
-/* ---------- 図 ---------- */
-const COL = {ca:"#7fa3c4", fa:"#1f4e79", cl:"#e6c987", fl:"#c9952b", eq:"#2f7d6b"};
-const INK = {ca:"#12263a", fa:"#ffffff", cl:"#3d2e08", fl:"#ffffff", eq:"#ffffff"};
-function val(x, period){ return period === "p" ? x.p : x.v; }
-function figure(q, period){
-  const A = q.bs.assets, C = q.bs.claims;
-  const pl = period === "p" ? q.pl.prev : q.pl;
-  const total = A.reduce((s,x) => s + val(x, period), 0);
-  const cost = pl.cogs + pl.sga, op = pl.sales - cost;
-  const max = Math.max(total, pl.sales, cost);
-  const H = 360, top = 54, base = top + H, k = H / max;
-  let g = "";
-  const stack = (items, x, w) => {
-    let y = base;
-    items.forEach(it => {
-      const h = val(it, period) * k; y -= h;
-      g += `<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}" fill="${COL[it.c]}" stroke="#fbfcfb" stroke-width="1.5"/>`;
-      if (h >= 30) g += `<text x="${x + w/2}" y="${(y + h/2 - 2).toFixed(1)}" text-anchor="middle" font-size="12.5" fill="${INK[it.c]}">${esc(it.k)}</text><text x="${x + w/2}" y="${(y + h/2 + 14).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="600" fill="${INK[it.c]}">${fmt(val(it, period))}</text>`;
-      else if (h >= 15) g += `<text x="${x + w/2}" y="${(y + h/2 + 4.5).toFixed(1)}" text-anchor="middle" font-size="11.5" fill="${INK[it.c]}">${esc(it.k)} ${fmt(val(it, period))}</text>`;
-    });
-  };
-  stack(A, 8, 132); stack(C, 140, 132);
-  // 損益
-  const px = 312, pw = 104;
-  const seg = (v, y, fill, ink, label) => {
-    const h = v * k;
-    g += `<rect x="${px}" y="${(y - h).toFixed(1)}" width="${pw}" height="${h.toFixed(1)}" fill="${fill}" stroke="#fbfcfb" stroke-width="1.5"/>`;
-    if (h >= 30) g += `<text x="${px + pw/2}" y="${(y - h/2 - 2).toFixed(1)}" text-anchor="middle" font-size="12.5" fill="${ink}">${label}</text><text x="${px + pw/2}" y="${(y - h/2 + 14).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="600" fill="${ink}">${fmt(v)}</text>`;
-    else if (h >= 15) g += `<text x="${px + pw/2}" y="${(y - h/2 + 4.5).toFixed(1)}" text-anchor="middle" font-size="11.5" fill="${ink}">${label} ${fmt(v)}</text>`;
-    return y - h;
-  };
-  let y = seg(pl.cogs, base, "#8b949c", "#ffffff", "売上原価");
-  y = seg(pl.sga, y, "#c9d0d3", "#1c2330", "販管費");
-  if (op > 0) seg(op, y, "#2f7d6b", "#ffffff", "営業利益");
-  const sy = base - pl.sales * k;
-  if (op < 0) g += `<line x1="${px - 6}" y1="${sy.toFixed(1)}" x2="${px + pw + 6}" y2="${sy.toFixed(1)}" stroke="#b8402a" stroke-width="2.5"/><text x="${px + pw/2}" y="${(base - cost*k - 7).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#b8402a">営業損失 ${fmt(-op)}</text>`;
-  const label = (x, t) => `<text x="${x}" y="20" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1c2330">${t}</text>`;
-  return `<svg class="fig" viewBox="0 0 424 ${base + 30}" role="img" aria-label="貸借対照表と損益計算書を同じ縮尺で描いた図">
-    ${label(74, "資産 " + fmt(total))}${label(206, "負債・純資産")}${label(px + pw/2, "売上高 " + fmt(pl.sales))}
-    ${g}
-    <line x1="0" y1="${base}" x2="424" y2="${base}" stroke="#1c2330" stroke-width="1.5"/>
-    <text x="8" y="${base + 20}" font-size="12" fill="#56616b">箱の高さは金額に比例。左2列が貸借対照表、右が1年分の損益です。</text>
-  </svg>`;
+/* ---------- 画面：地図 ---------- */
+function viewMap(){
+  const sx = stats();
+  const nodes = D.stages.map((st, i) => {
+    const ss = stageState(st, sx), open = unlocked(i, sx), ch = D.charas[st.chara];
+    return `<button class="node ${open ? "" : "lock"}" ${open ? `data-stage="${st.id}"` : "disabled"}>
+      ${avatar(ch, 56, !open)}<span class="nm"><b>${i + 1}. ${esc(st.name)}</b><span class="note">${open ? esc(ch.name) + "社長" : "前の業種を4問解くと開く"}</span></span>
+      ${ss.perfect ? `<span class="crown">制覇</span>` : ""}<span class="pips">${ss.res.map(r => `<i class="${r}"></i>`).join("")}</span></button>`;
+  }).join("");
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">業種の地図</span></div><div class="map">${nodes}</div>`;
+  window.scrollTo(0, 0);
 }
-function tables(q, unit){
-  const two = q.bs.assets.every(x => typeof x.p === "number");
+function viewStage(id){
+  const st = D.stages.find(s => s.id === id), sx = stats(), ss = stageState(st, sx), ch = D.charas[st.chara];
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="map">地図へ</button><span class="pill">${esc(st.name)}</span></div>
+    ${talk(ch, st.intro)}
+    <div class="card"><h3>この業種の4問</h3>
+      <div class="map" style="margin-top:10px">${ss.qs.map((q, i) => `<button class="node" data-drill="${q.id}"><span class="nm"><b>${i + 1}. ${esc({guess:"相場当て",judge:"高い？低い？",spot:"異常値さがし"}[q.type])}</b><span class="note">${esc(D.metrics[q.metric].label)}</span></span><span class="pips"><i class="${ss.res[i]}"></i></span></button>`).join("")}</div>
+      ${ss.cleared ? `<div class="row"><button class="btn white" data-scroll="${st.id}">相場の巻物を見る</button></div>` : `<p class="note" style="margin-top:12px">4問すべて解くと、この業種の相場の巻物が手に入ります。</p>`}
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 相場の表示 ---------- */
+function mfmt(k, v){ const m = D.metrics[k]; return v.toFixed(m.digits) + (m.unit === "%" ? "％" : m.unit); }
+function srcLine(st){
+  const s = D.sources[st.src];
+  return `<div class="src">出典：<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>「${esc(st.srcLabel)}」${st.src === "jfc" ? "調査対象" : "母集団"}${st.n.toLocaleString("ja-JP")}社。${esc(s.note)}</div>`;
+}
+function gauge(k, rows){
+  const vals = rows.map(r => r.v), lo = Math.min(0, ...vals), hi = Math.max(...vals) * 1.15 || 1;
+  return `<div class="gauge">${rows.map(r => `<div class="grow"><span>${esc(r.label)}</span><span class="tr"><i style="width:${Math.max(2, (r.v - lo) / (hi - lo) * 100).toFixed(1)}%;background:${r.color}"></i></span><span class="v">${mfmt(k, r.v)}</span></div>`).join("")}</div>`;
+}
+function viewScrolls(only){
+  const sx = stats();
+  const list = D.stages.filter(st => stageState(st, sx).cleared && (!only || st.id === only));
+  const keys = ["gross","sga","op","labor","dep","interest","equity","debt","debt_m","turn","ar","inv","ap"];
+  const body = list.map(st => `<div class="card"><div class="qhead">${avatar(D.charas[st.chara], 44)}<h2>${esc(st.name)}の相場</h2></div>
+    <table class="scroll"><thead><tr><th></th><td>この業種</td><td>全産業</td></tr></thead><tbody>
+    ${keys.filter(k => k in st.bench).map(k => `<tr><th>${esc(D.metrics[k].label)}<br><span class="note">${esc(D.metrics[k].calc)}</span></th><td>${mfmt(k, st.bench[k])}</td><td>${k in D.all ? mfmt(k, D.all[k]) : "—"}</td></tr>`).join("")}
+    </tbody></table>${srcLine(st)}</div>`).join("");
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">相場の巻物</span></div>
+    ${body || `<div class="card"><p>まだ巻物がありません。業種の4問をすべて解くと、その業種の相場の一覧が手に入ります。</p></div>`}
+    ${list.length ? `<p class="note" style="margin-top:16px;color:var(--ink)">「全産業」は中小企業実態基本調査の全業種合計です。</p>` : ""}`;
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 相場クエスト ---------- */
+function startDrill(q){
+  cur = {kind:"drill", q, st: D.stages.find(s => s.id === q.stage), started: Date.now(), done:false};
+  const st = cur.st, ch = D.charas[st.chara], sx = stats(), ss = stageState(st, sx), no = ss.qs.indexOf(q) + 1;
+  const letters = "ABCDE";
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">やめる</button><span class="pill">${esc(st.name)} ${no}/${ss.qs.length}</span></div>
+    ${talk(ch, q.line)}
+    <div class="card">
+      <div class="qhead"><span class="tag">${esc({guess:"相場当て",judge:"高い？低い？",spot:"異常値さがし"}[q.type])}</span><span class="note">${esc(D.metrics[q.metric] && q.type !== "spot" ? D.metrics[q.metric].label + "＝" + D.metrics[q.metric].calc : st.name + "の会社の数字")}</span></div>
+      ${q.type === "spot" ? `<div class="tiles">${q.vals.map(x => `<div class="tile" data-tile="${x.k}"><span>${esc(D.metrics[x.k].label)}</span><b>${mfmt(x.k, x.v)}</b><em></em></div>`).join("")}</div>` : ""}
+      <div class="q">${esc(q.question)}</div>
+      <div class="opts ${q.options.length === 4 ? "g2" : ""}">${q.options.map((o, i) => `<button class="opt" data-opt="${i}"><span class="k">${letters[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    </div><div id="result"></div>`;
+  window.scrollTo(0, 0);
+}
+function answerDrill(i){
+  if (cur.done) return; cur.done = true;
+  const q = cur.q, st = cur.st, ok = i === q.answer, sec = Math.round((Date.now() - cur.started) / 1000);
+  const sx0 = stats(), firstTime = !sx0.last[q.id];
+  document.querySelectorAll(".opt").forEach(b => { const n = Number(b.dataset.opt); b.disabled = true; if (n === q.answer) b.classList.add("right"); else if (n === i) b.classList.add("wrong"); else b.classList.add("dim"); });
+  if (q.type === "spot") q.vals.forEach(x => { const t = document.querySelector(`[data-tile="${x.k}"]`); t.querySelector("em").textContent = "相場 " + mfmt(x.k, st.bench[x.k]); if (x.k === q.metric) t.classList.add("abn"); });
+  const combo = ok ? sx0.combo + 1 : 0;
+  const xp = ok ? (firstTime ? 10 : 2) + (firstTime && combo >= 3 ? 5 : 0) : (firstTime ? 2 : 0);
+  record({id:q.id, lv:0, type:"choice", kind:"drill", tag:{guess:"相場当て",judge:"高い低い",spot:"異常値"}[q.type], industry:st.name, ok, sec, answer:q.options[i], xp});
+  const sx = stats(), ss = stageState(st, sx);
+  const k = q.metric, rows = [];
+  if (q.type !== "guess") rows.push({label:"この会社", v:q.val, color:"var(--red)"});
+  rows.push({label:"相場", v:q.bench, color:"var(--green)"});
+  if (k in D.all) rows.push({label:"全産業", v:D.all[k], color:"#b9bde0"});
+  const nextQ = ss.next;
+  if (ok) confetti();
+  $("#result").innerHTML = `<div class="verdict"><div class="badge ${ok ? "" : "ng"}">${ok ? "正解" : "おしい"}</div><div><h2>${ok ? (combo >= 3 ? combo + "連続正解！" : "お見事！") : "相場はこちら"}</h2><div class="gain">経験値 +${xp}${sx.lv > sx0.lv ? "　レベルアップ！ Lv" + sx.lv + " " + esc(sx.rank) : ""}</div></div></div>
+    <div class="card"><h3>${esc(D.metrics[k].label)}（${esc(D.metrics[k].mean)}）</h3>${gauge(k, rows)}<div class="explain">${esc(q.explain)}</div>${srcLine(st)}</div>
+    ${ss.cleared && firstTime ? `<div class="card" style="background:var(--milk)"><h3>${esc(st.name)}の相場の巻物を手に入れた！</h3><p style="margin:6px 0 0">この業種の相場の一覧を、いつでも見返せます。${ss.perfect ? "4問すべて正解で「制覇」です。" : ""}</p></div>` : ""}
+    <div class="row">${nextQ ? `<button class="btn" data-drill="${nextQ.id}">次の問題へ</button>` : `<button class="btn green" data-scroll="${st.id}">相場の巻物を見る</button>`}<button class="btn white" data-act="home">ホームへ</button></div>`;
+  $("#result").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
+}
+function confetti(){
+  if (reduced()) return;
+  const c = document.createElement("div"); c.className = "confetti";
+  const cols = ["#ff5d73","#3aa0ff","#2fbf71","#a66bff","#ff9f1c","#ffffff"];
+  for (let i = 0; i < 28; i++) c.insertAdjacentHTML("beforeend", `<i style="left:${Math.random()*100}%;background:${cols[i % cols.length]};animation-delay:${(Math.random()*.35).toFixed(2)}s"></i>`);
+  document.body.appendChild(c); setTimeout(() => c.remove(), 1800);
+}
+
+/* ---------- 本編：決算書の図 ---------- */
+const COL = {ca:"#9fd3ff", fa:"#2b6fd6", cl:"#ffe08a", fl:"#ff9f1c", eq:"#2fbf71"};
+const INK = {ca:"#1b1b3a", fa:"#ffffff", cl:"#1b1b3a", fl:"#1b1b3a", eq:"#ffffff"};
+const val = (x, p) => p === "p" ? x.p : x.v;
+function figure(q, period){
+  const A = q.bs.assets, C = q.bs.claims, pl = period === "p" ? q.pl.prev : q.pl;
+  const total = A.reduce((s,x) => s + val(x, period), 0), cost = pl.cogs + pl.sga, op = pl.sales - cost;
+  const max = Math.max(total, pl.sales, cost), H = 360, top = 54, base = top + H, k = H / max;
+  let g = "";
+  const box = (x, y, w, h, fill, ink, name, v) => {
+    g += `<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}" fill="${fill}" stroke="#1b1b3a" stroke-width="2.5"/>`;
+    if (h >= 32) g += `<text x="${x + w/2}" y="${(y + h/2 - 2).toFixed(1)}" text-anchor="middle" font-size="12.5" fill="${ink}">${esc(name)}</text><text x="${x + w/2}" y="${(y + h/2 + 15).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="${ink}">${fmt(v)}</text>`;
+    else if (h >= 16) g += `<text x="${x + w/2}" y="${(y + h/2 + 4.5).toFixed(1)}" text-anchor="middle" font-size="11.5" fill="${ink}">${esc(name)} ${fmt(v)}</text>`;
+  };
+  const stack = (items, x, w) => { let y = base; items.forEach(it => { const h = val(it, period) * k; y -= h; box(x, y, w, h, COL[it.c], INK[it.c], it.k, val(it, period)); }); };
+  stack(A, 8, 132); stack(C, 140, 132);
+  const px = 312, pw = 104; let y = base;
+  [[pl.cogs, "#8f93b8", "#fff", "売上原価"], [pl.sga, "#d9dbf2", "#1b1b3a", "販管費"]].forEach(s => { const h = s[0] * k; y -= h; box(px, y, pw, h, s[1], s[2], s[3], s[0]); });
+  if (op > 0) { const h = op * k; y -= h; box(px, y, pw, h, "#ff5d73", "#fff", "営業利益", op); }
+  if (op < 0) { const sy = base - pl.sales * k; g += `<line x1="${px - 6}" y1="${sy.toFixed(1)}" x2="${px + pw + 6}" y2="${sy.toFixed(1)}" stroke="#d11a3c" stroke-width="3"/><text x="${px + pw/2}" y="${(base - cost*k - 8).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#d11a3c">営業損失 ${fmt(-op)}</text>`; }
+  const lab = (x, t) => `<text x="${x}" y="20" text-anchor="middle" font-size="14" font-weight="800" fill="#1b1b3a">${t}</text>`;
+  return `<svg class="fig" viewBox="0 0 424 ${base + 30}" role="img" aria-label="貸借対照表と損益計算書を同じ縮尺で描いた図">${lab(74, "資産 " + fmt(total))}${lab(206, "負債・純資産")}${lab(px + pw/2, "売上高 " + fmt(pl.sales))}${g}
+    <line x1="0" y1="${base}" x2="424" y2="${base}" stroke="#1b1b3a" stroke-width="3"/><text x="8" y="${base + 21}" font-size="12" fill="#5b5b7a">箱の高さは金額に比例。左2列が貸借対照表、右が1年分の損益。</text></svg>`;
+}
+function tables(q){
+  const two = q.bs.assets.every(x => typeof x.p === "number"), unit = D.unit;
   const diff = (v, p) => { const d = v - p; return d === 0 ? "±0" : `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "△"}${Math.abs(d).toLocaleString("ja-JP")}</span>`; };
   const head = two ? `<thead><tr><th></th><td>前期</td><td>当期</td><td>増減</td></tr></thead>` : "";
   const r = (k, v, p, cls) => `<tr class="${cls || ""}"><th>${esc(k)}</th>${two ? `<td>${fmt(p)}</td>` : ""}<td>${fmt(v)}</td>${two ? `<td>${diff(v, p)}</td>` : ""}</tr>`;
-  const sum = (arr, key) => arr.reduce((s,x) => s + x[key], 0);
+  const sum = (a, key) => a.reduce((s,x) => s + x[key], 0);
   let bs = `<table class="nums"><caption>貸借対照表（${esc(unit)}）</caption>${head}<tbody>`;
-  q.bs.assets.forEach(x => bs += r(x.k, x.v, x.p));
-  bs += r("資産合計", sum(q.bs.assets, "v"), two ? sum(q.bs.assets, "p") : 0, "sum");
-  q.bs.claims.forEach(x => bs += r(x.k, x.v, x.p));
-  bs += r("負債・純資産合計", sum(q.bs.claims, "v"), two ? sum(q.bs.claims, "p") : 0, "sum");
-  bs += `</tbody></table>`;
+  q.bs.assets.forEach(x => bs += r(x.k, x.v, x.p)); bs += r("資産合計", sum(q.bs.assets, "v"), two ? sum(q.bs.assets, "p") : 0, "sum");
+  q.bs.claims.forEach(x => bs += r(x.k, x.v, x.p)); bs += r("負債・純資産合計", sum(q.bs.claims, "v"), two ? sum(q.bs.claims, "p") : 0, "sum") + `</tbody></table>`;
   const c = q.pl, p = q.pl.prev || {sales:0, cogs:0, sga:0};
-  let pl = `<table class="nums"><caption>損益計算書（${esc(unit)}）</caption>${head}<tbody>`;
-  pl += r("売上高", c.sales, p.sales) + r("売上原価", c.cogs, p.cogs) + r("売上総利益", c.sales - c.cogs, p.sales - p.cogs, "sum") + r("販管費", c.sga, p.sga) + r("営業利益", c.sales - c.cogs - c.sga, p.sales - p.cogs - p.sga, "sum");
+  let pl = `<table class="nums"><caption>損益計算書（${esc(unit)}）</caption>${head}<tbody>` + r("売上高", c.sales, p.sales) + r("売上原価", c.cogs, p.cogs) + r("売上総利益", c.sales - c.cogs, p.sales - p.cogs, "sum") + r("販管費", c.sga, p.sga) + r("営業利益", c.sales - c.cogs - c.sga, p.sales - p.cogs - p.sga, "sum");
   (c.extra || []).forEach(e => pl += `<tr class="sub"><th>${esc(e[0])}</th>${two ? "<td></td>" : ""}<td>${fmt(e[1])}</td>${two ? "<td></td>" : ""}</tr>`);
-  pl += `</tbody></table>`;
-  return bs + pl;
+  return bs + pl + `</tbody></table>`;
+}
+function compare(q){
+  const st = D.stages.find(s => s.id === q.benchStage); if (!st) return "";
+  const A = q.bs.assets.reduce((s,x) => s + x.v, 0), eq = q.bs.claims.filter(x => x.c === "eq").reduce((s,x) => s + x.v, 0), p = q.pl;
+  const mine = {gross:(p.sales - p.cogs) / p.sales * 100, sga:p.sga / p.sales * 100, op:(p.sales - p.cogs - p.sga) / p.sales * 100, equity:eq / A * 100, turn:p.sales / A};
+  const rows = Object.keys(mine).filter(k => k in st.bench).map(k => `<tr><th>${esc(D.metrics[k].label)}</th><td>${mfmt(k, mine[k])}</td><td>${mfmt(k, st.bench[k])}</td></tr>`).join("");
+  return `<div class="card"><h3>相場とくらべる（${esc(st.name)}）</h3><table class="scroll" style="margin-top:6px"><thead><tr><th></th><td>この会社</td><td>相場</td></tr></thead><tbody>${rows}</tbody></table>${srcLine(st)}</div>`;
 }
 
-/* ---------- 画面：問題 ---------- */
+/* ---------- 本編：出題 ---------- */
 function shuffle(n){ const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function startQuestion(q){
-  cur = {q, started: Date.now(), period: "v", order: q.type === "choice" ? shuffle(q.options.length) : null, done: false};
-  viewQuestion();
+function startMain(q){
+  cur = {kind:"main", q, started: Date.now(), period:"v", order: q.type === "choice" ? shuffle(q.options.length) : null, done:false};
+  const two = !!q.pl.prev, ch = D.charas[q.chara], letters = "ABCDE";
+  const body = q.type === "choice"
+    ? `<div class="opts g2">${cur.order.map((i, n) => `<button class="opt" data-mopt="${i}"><span class="k">${letters[n]}</span><span>${esc(q.options[i])}</span></button>`).join("")}</div>`
+    : q.fields.map((f, i) => `<label class="f" for="f${i}">${esc(f)}</label><textarea id="f${i}" autocomplete="off"></textarea>`).join("") + `<div style="margin-top:16px"><button class="btn" data-act="grade">${S.gasUrl ? "採点してもらう" : "模範解答を見る"}</button></div><p id="gmsg" class="note" style="margin-top:10px"></p>`;
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">やめる</button><span class="pill">本編 ${esc(q.id)}</span></div>
+    <div id="talk">${talk(ch, q.story, q.hideChara)}</div>
+    <div class="card"><div class="qhead"><span class="tag">${esc(q.tag)}</span><h2 style="font-size:20px">${esc(q.title)}</h2></div>
+      ${two ? `<div class="periods" role="group" aria-label="図に表示する期"><button data-period="p" aria-pressed="false">前期</button><button data-period="v" aria-pressed="true">当期</button></div>` : ""}
+      <div class="figwrap"><div id="fig">${figure(q, "v")}</div><div>${tables(q)}</div></div></div>
+    <div class="card"><div class="q">${esc(q.question)}</div><div id="body">${body}</div></div><div id="result"></div>`;
   window.scrollTo(0, 0);
 }
-function viewQuestion(){
-  const q = cur.q, two = !!q.pl.prev;
-  let body;
-  if (q.type === "choice") {
-    body = `<div class="opts">${cur.order.map(i => `<button data-opt="${i}">${esc(q.options[i])}</button>`).join("")}</div>`;
-  } else {
-    body = q.fields.map((f, i) => `<label class="f" for="f${i}">${esc(f)}</label><textarea id="f${i}" autocomplete="off"></textarea>`).join("")
-      + `<div style="margin-top:18px"><button class="primary" data-act="grade">${S.gasUrl ? "採点する" : "模範解答を見る"}</button></div><p id="gmsg" class="note" style="margin-top:10px"></p>`;
-  }
-  $("#app").innerHTML = `
-    <div class="bar"><button class="linkbtn" data-act="home">やめて戻る</button><span class="note">${esc(q.id)}</span></div>
-    <div class="tagline">Lv${q.lv}　${esc(q.tag)}</div>
-    <h2>${esc(q.title)}</h2>
-    <div class="story">${esc(q.story)}</div>
-    <div class="sheet">
-      ${two ? `<div class="periods" role="group" aria-label="図に表示する期"><button data-period="p" aria-pressed="${cur.period === "p"}">前期</button><button data-period="v" aria-pressed="${cur.period === "v"}">当期</button></div>` : ""}
-      <div class="figwrap"><div id="fig">${figure(q, cur.period)}</div><div>${tables(q, UNIT)}</div></div>
-    </div>
-    <div class="q">${esc(q.question)}</div>
-    <div id="body">${body}</div>
-    <div id="result"></div>`;
+function reveal(){ const q = cur.q; if (q.hideChara) $("#talk").innerHTML = talk(D.charas[q.chara], q.story, false); }
+function answerMain(i){
+  if (cur.done) return; cur.done = true;
+  const q = cur.q, ok = i === q.answer, sec = Math.round((Date.now() - cur.started) / 1000), sx0 = stats(), firstTime = !sx0.last[q.id];
+  document.querySelectorAll(".opt").forEach(b => { const n = Number(b.dataset.mopt); b.disabled = true; if (n === q.answer) b.classList.add("right"); else if (n === i) b.classList.add("wrong"); else b.classList.add("dim"); });
+  const xp = ok ? (firstTime ? 15 : 3) : (firstTime ? 3 : 0);
+  record({id:q.id, lv:q.lv, type:"choice", kind:"main", tag:q.tag, industry:q.industry, ok, sec, answer:q.options[i], xp});
+  reveal(); if (ok) confetti();
+  showMainResult(ok ? "正解" : "おしい", ok, xp, sx0, `<div class="explain">${esc(q.explain)}</div><p class="note" style="margin-top:10px">業種：${esc(q.industry)}　${sec}秒</p>`);
 }
-function answerChoice(i){
-  if (cur.done) return;
-  cur.done = true;
-  const q = cur.q, ok = i === q.answer, sec = Math.round((Date.now() - cur.started) / 1000);
-  document.querySelectorAll(".opts button").forEach(b => {
-    const n = Number(b.dataset.opt); b.disabled = true;
-    if (n === q.answer) b.classList.add("right"); else if (n === i) b.classList.add("wrong");
-  });
-  record({id:q.id, lv:q.lv, type:"choice", tag:q.tag, industry:q.industry, ok, sec, answer:q.options[i]});
-  showResult(ok ? "正解" : "不正解", ok, `<div class="explain">${esc(q.explain)}</div><p class="note" style="margin-top:12px">業種：${esc(q.industry)}　所要 ${sec}秒</p>`);
-}
-function showResult(word, ok, html){
-  $("#result").innerHTML = `<div class="verdict"><div class="stamp ${ok ? "" : "miss"}">${esc(word)}</div><h2>${ok ? "お見事です" : "ここを押さえましょう"}</h2></div>
-    <div class="sheet">${html}</div>
-    <div class="row"><button class="primary" data-act="home">ホームへ戻る</button></div>`;
-  $("#result").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block:"start"});
+function showMainResult(word, ok, xp, sx0, html){
+  const sx = stats(), q = cur.q;
+  $("#result").innerHTML = `<div class="verdict"><div class="badge ${ok ? "" : "ng"}">${esc(word)}</div><div><h2>${ok ? "お見事！" : "ここを押さえよう"}</h2><div class="gain">経験値 +${xp}${sx.lv > sx0.lv ? "　レベルアップ！ Lv" + sx.lv + " " + esc(sx.rank) : ""}</div></div></div>
+    <div class="card">${html}</div>${compare(q)}
+    <div class="row">${nextMain(sx) ? `<button class="btn blue" data-act="main">次の決算書へ</button>` : ""}<button class="btn white" data-act="home">ホームへ</button></div>`;
+  $("#result").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
 }
 async function gradeEssay(){
   if (cur.done) return;
-  const q = cur.q;
-  const ans = q.fields.map((f, i) => ({field:f, text: $("#f" + i).value.trim()}));
+  const q = cur.q, ans = q.fields.map((f, i) => ({field:f, text: $("#f" + i).value.trim()}));
   if (ans.every(a => !a.text)) { $("#gmsg").innerHTML = `<span class="err">1つ以上の欄に書いてから押してください。</span>`; return; }
-  const sec = Math.round((Date.now() - cur.started) / 1000);
-  const answerText = ans.map(a => "【" + a.field + "】" + a.text).join("\n");
+  const sec = Math.round((Date.now() - cur.started) / 1000), answerText = ans.map(a => "【" + a.field + "】" + a.text).join("\n");
   if (!S.gasUrl) { cur.done = true; lockEssay(); selfGrade(q, sec, answerText); return; }
-  const btn = document.querySelector('[data-act="grade"]');
-  btn.disabled = true; btn.textContent = "採点中…"; $("#gmsg").textContent = "30秒ほどかかることがあります。";
+  const btn = document.querySelector('[data-act="grade"]'); btn.disabled = true; btn.textContent = "採点中…"; $("#gmsg").textContent = "30秒ほどかかることがあります。";
   try {
-    const res = await post({action:"grade", id:q.id, lv:q.lv, tag:q.tag, industry:q.industry, sec, unit:UNIT,
-      question:q.question, story:q.story, bs:q.bs, pl:q.pl, rubric:q.rubric, model:q.model, answer:answerText});
+    const res = await post({action:"grade", id:q.id, lv:q.lv, tag:q.tag, industry:q.industry, sec, unit:D.unit, question:q.question, story:q.story, bs:q.bs, pl:q.pl, rubric:q.rubric, model:q.model, answer:answerText});
     if (!res.ok) throw new Error(res.error || "採点に失敗しました");
     cur.done = true; lockEssay();
-    record({id:q.id, lv:q.lv, type:"essay", tag:q.tag, industry:q.industry, score:res.score, sec, answer:answerText}, true);
+    const sx0 = stats(), xp = Math.round(res.score / 5);
+    record({id:q.id, lv:q.lv, type:"essay", kind:"main", tag:q.tag, industry:q.industry, score:res.score, sec, answer:answerText, xp}, true);
     const li = a => (a || []).map(x => `<li>${esc(x)}</li>`).join("");
-    showResult(res.score + "点", res.score >= 70, `<div class="fb">
-      <h3>押さえられた点</h3><ul>${li(res.good) || "<li>なし</li>"}</ul>
-      <h3>見落とした点</h3><ul>${li(res.miss) || "<li>なし</li>"}</ul>
-      <h3>次に意識すること</h3><p>${esc(res.advice || "")}</p>
-      <h3>模範解答</h3><div class="explain">${esc(q.model)}</div></div>
-      <p class="note" style="margin-top:12px">所要 ${sec}秒</p>`);
+    if (res.score >= 70) confetti();
+    showMainResult(res.score + "点", res.score >= 70, xp, sx0, `<div class="fb"><h3>押さえられた点</h3><ul>${li(res.good) || "<li>なし</li>"}</ul><h3>見落とした点</h3><ul>${li(res.miss) || "<li>なし</li>"}</ul><h3>次に意識すること</h3><p>${esc(res.advice || "")}</p><h3>模範解答</h3><div class="explain">${esc(q.model)}</div></div><p class="note" style="margin-top:10px">${sec}秒</p>`);
   } catch(e) {
-    btn.disabled = false; btn.textContent = "もう一度採点する";
-    $("#gmsg").innerHTML = `<span class="err">採点できませんでした：${esc(e.message)}</span>　<button class="linkbtn" data-act="selfgrade">自己採点に切り替える</button>`;
+    btn.disabled = false; btn.textContent = "もう一度採点してもらう";
+    $("#gmsg").innerHTML = `<span class="err">採点できませんでした：${esc(e.message)}</span>　<button class="pill" data-act="selfgrade">自己採点に切り替える</button>`;
   }
 }
 function lockEssay(){ document.querySelectorAll("#body textarea").forEach(t => t.readOnly = true); const b = document.querySelector('[data-act="grade"]'); if (b) b.remove(); $("#gmsg").textContent = ""; }
 function selfGrade(q, sec, answerText){
-  $("#result").innerHTML = `<div class="sheet" style="margin-top:24px"><div class="fb"><h3>採点の観点</h3><ul>${q.rubric.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-    <h3>模範解答</h3><div class="explain">${esc(q.model)}</div></div>
-    <p style="margin:18px 0 8px;font-weight:600">自分の答えはどうでしたか。</p>
-    <div class="row"><button class="secondary" data-self="100">ほぼ書けた</button><button class="secondary" data-self="50">半分くらい</button><button class="secondary" data-self="0">書けなかった</button></div></div>`;
   cur.self = {sec, answerText};
+  $("#result").innerHTML = `<div class="card" style="margin-top:20px"><div class="fb"><h3>採点の観点</h3><ul>${q.rubric.map(r => `<li>${esc(r)}</li>`).join("")}</ul><h3>模範解答</h3><div class="explain">${esc(q.model)}</div></div>
+    <p style="margin:16px 0 4px;font-weight:800">自分の答えはどうでしたか。</p><div class="row"><button class="btn green" data-self="100">ほぼ書けた</button><button class="btn blue" data-self="50">半分くらい</button><button class="btn white" data-self="0">書けなかった</button></div></div>`;
   $("#result").scrollIntoView({block:"start"});
 }
 function finishSelf(score){
   const q = cur.q;
-  record({id:q.id, lv:q.lv, type:"essay", tag:q.tag, industry:q.industry, score, sec:cur.self.sec, answer:cur.self.answerText, self:true});
+  record({id:q.id, lv:q.lv, type:"essay", kind:"main", tag:q.tag, industry:q.industry, score, sec:cur.self.sec, answer:cur.self.answerText, self:true, xp:Math.round(score / 5)});
   viewHome();
+}
+function viewMainList(){
+  const sx = stats();
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">本編</span></div><div class="map">${D.questions.map(q => { const a = sx.last[q.id]; const r = a ? (a.type === "choice" ? (a.ok ? "ok" : "ng") : (a.score >= 70 ? "ok" : "ng")) : ""; return `<button class="node" data-main="${q.id}"><span class="nm"><b>${esc(q.title)}</b><span class="note">${esc(q.tag)}</span></span><span class="pips"><i class="${r}"></i></span></button>`; }).join("")}</div>`;
+  window.scrollTo(0, 0);
 }
 
 /* ---------- 記録と送信 ---------- */
@@ -342,8 +498,7 @@ function record(a, alreadyLogged){
   a.date = today(); a.at = new Date().toISOString();
   S.answers.push(a);
   if (S.gasUrl && !alreadyLogged) S.queue.push(a);
-  save();
-  flush();
+  save(); flush();
 }
 async function post(payload){
   const r = await fetch(S.gasUrl, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({secret:S.secret}, payload))});
@@ -365,22 +520,14 @@ async function flush(){
   flushing = false;
 }
 
-/* ---------- 画面：設定・記録 ---------- */
+/* ---------- 設定・記録 ---------- */
 function viewSettings(msg){
-  $("#app").innerHTML = `
-    <div class="bar"><button class="linkbtn" data-act="home">戻る</button><span></span></div>
-    <h2>設定</h2>
-    <div class="sheet" style="margin-top:18px">
-      <label class="f" for="gas" style="margin-top:0">記録先のURL</label>
-      <input id="gas" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.gasUrl)}">
-      <label class="f" for="sec">合言葉</label>
-      <input id="sec" type="password" autocomplete="off" value="${esc(S.secret)}">
-      <label class="f" for="portal">ポータルのURL（任意）</label>
-      <input id="portal" type="url" inputmode="url" autocomplete="off" placeholder="https://koinuparade.github.io/" value="${esc(S.portalUrl)}">
-      <div class="row"><button class="primary" data-act="savecfg">保存して接続を確かめる</button></div>
-      <p id="cfgmsg" class="note" style="margin-top:12px">${msg || "URLと合言葉はこの端末にだけ保存します。"}</p>
-    </div>
-    <div class="sheet"><p>この端末の成績を消します。スプレッドシートの記録は消えません。</p><button class="secondary" data-act="reset">この端末の成績を消す</button></div>`;
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">設定</span></div>
+    <div class="card"><label class="f" for="gas" style="margin-top:0">記録先のURL</label><input id="gas" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.gasUrl)}">
+      <label class="f" for="sec">合言葉</label><input id="sec" type="password" autocomplete="off" value="${esc(S.secret)}">
+      <label class="f" for="portal">ポータルのURL（任意）</label><input id="portal" type="url" inputmode="url" autocomplete="off" placeholder="https://koinuparade.github.io/" value="${esc(S.portalUrl)}">
+      <div class="row"><button class="btn green" data-act="savecfg">保存して接続を確かめる</button></div><p id="cfgmsg" class="note" style="margin-top:12px">${msg || "URLと合言葉はこの端末にだけ保存します。"}</p></div>
+    <div class="card"><p>この端末の成績を消します。レベルと地図も最初に戻ります。スプレッドシートの記録は消えません。</p><button class="btn white" data-act="reset">この端末の成績を消す</button></div>`;
 }
 async function saveCfg(){
   S.gasUrl = $("#gas").value.trim(); S.secret = $("#sec").value; S.portalUrl = $("#portal").value.trim(); save();
@@ -390,39 +537,45 @@ async function saveCfg(){
   catch(e) { $("#cfgmsg").innerHTML = `<span class="err">つながりません：${esc(e.message)}。URLとデプロイの公開範囲を確かめてください。</span>`; }
 }
 function viewHistory(){
-  const rows = S.answers.slice().reverse().map(a => {
-    const q = BANK.find(x => x.id === a.id);
-    const res = a.type === "choice" ? (a.ok ? "正解" : "不正解") : (a.score + "点" + (a.self ? "（自己採点）" : ""));
-    return `<tr><td>${esc(a.date.slice(5).replace("-", "/"))}</td><td>${esc(q ? q.title : a.id)}<br><span class="note">${esc(a.tag || "")}</span></td><td>${esc(res)}</td></tr>`;
-  }).join("");
-  $("#app").innerHTML = `<div class="bar"><button class="linkbtn" data-act="home">戻る</button><span></span></div><h2>これまでの記録</h2><div class="sheet" style="margin-top:18px"><table class="hist">${rows}</table></div>`;
+  const title = id => { const m = D.questions.find(x => x.id === id); if (m) return m.title; const d = D.drill.find(x => x.id === id); if (d) return D.stages.find(s => s.id === d.stage).name + "：" + D.metrics[d.metric].label; return id; };
+  const rows = S.answers.slice().reverse().slice(0, 200).map(a => `<tr><td>${esc(a.date.slice(5).replace("-", "/"))}</td><td>${esc(title(a.id))}<br><span class="note">${esc(a.tag || "")}</span></td><td>${esc(a.type === "choice" ? (a.ok ? "正解" : "不正解") : (a.score + "点" + (a.self ? "（自己採点）" : "")))}</td></tr>`).join("");
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">記録</span></div><div class="card"><table class="hist">${rows}</table></div>`;
+  window.scrollTo(0, 0);
 }
 
 /* ---------- 操作 ---------- */
 document.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
-  if (t.dataset.opt !== undefined) return answerChoice(Number(t.dataset.opt));
-  if (t.dataset.period) { cur.period = t.dataset.period; document.querySelectorAll(".periods button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.period === cur.period))); $("#fig").innerHTML = figure(cur.q, cur.period); return; }
-  if (t.dataset.self !== undefined) return finishSelf(Number(t.dataset.self));
-  switch (t.dataset.act) {
+  const d = t.dataset;
+  if (d.opt !== undefined) return answerDrill(Number(d.opt));
+  if (d.mopt !== undefined) return answerMain(Number(d.mopt));
+  if (d.stage) return viewStage(d.stage);
+  if (d.drill) return startDrill(D.drill.find(q => q.id === d.drill));
+  if (d.main) return startMain(D.questions.find(q => q.id === d.main));
+  if (d.scroll) return viewScrolls(d.scroll);
+  if (d.period) { cur.period = d.period; document.querySelectorAll(".periods button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.period === cur.period))); $("#fig").innerHTML = figure(cur.q, cur.period); return; }
+  if (d.self !== undefined) return finishSelf(Number(d.self));
+  switch (d.act) {
     case "home": return viewHome();
-    case "start": { const q = nextQuestion(); return q ? startQuestion(q) : viewHome(); }
-    case "review": { const q = reviewQuestion(); return q ? startQuestion(q) : viewHome(); }
+    case "map": return viewMap();
+    case "scrolls": return viewScrolls();
+    case "quest": { const n = nextDrill(stats()); return n ? startDrill(n.q) : viewMap(); }
+    case "main": { const q = nextMain(stats()); return q ? startMain(q) : viewMainList(); }
+    case "mainlist": return viewMainList();
     case "grade": return gradeEssay();
     case "selfgrade": { const q = cur.q; const ans = q.fields.map((f, i) => "【" + f + "】" + $("#f" + i).value.trim()).join("\n"); cur.done = true; lockEssay(); return selfGrade(q, Math.round((Date.now() - cur.started) / 1000), ans); }
     case "settings": return viewSettings();
     case "savecfg": return saveCfg();
     case "history": return viewHistory();
-    case "reset": if (t.dataset.sure) { S.answers = []; S.queue = []; save(); viewHome(); } else { t.dataset.sure = "1"; t.textContent = "もう一度押すと消えます"; } return;
+    case "reset": if (d.sure) { S.answers = []; S.queue = []; save(); viewHome(); } else { d.sure = "1"; t.textContent = "もう一度押すと消えます"; } return;
   }
 });
 
 /* ---------- 起動 ---------- */
-let UNIT = "百万円";
 fetch("questions.json?t=" + Date.now(), {cache:"no-store"})
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => { BANK = d.questions; UNIT = d.unit || UNIT; viewHome(); flush(); })
-  .catch(e => { $("#app").innerHTML = `<h1>財務道場</h1><p class="err" style="margin-top:20px">問題を読み込めませんでした。通信を確かめて、もう一度開いてください。</p>`; });
+  .then(d => { D = d; viewHome(); flush(); })
+  .catch(() => { $("#app").innerHTML = `<div class="card"><h2>財務道場</h2><p class="err" style="margin-top:12px">問題を読み込めませんでした。通信を確かめて、もう一度開いてください。</p></div>`; });
 </script>
 </body>
 </html>
