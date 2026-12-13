@@ -140,6 +140,17 @@ table.scroll{width:100%;border-collapse:collapse;font-size:15px;font-variant-num
 table.scroll th{text-align:left;padding:6px 0;border-bottom:2px solid #d9daf0;font-weight:700}
 table.scroll td{text-align:right;padding:6px 0 6px 8px;border-bottom:2px solid #d9daf0;font-weight:800}
 table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);font-weight:700}
+.chat{margin-top:18px;background:#f3f0ff}
+.chat .msg{border:3px solid var(--line);border-radius:16px;padding:10px 13px;margin:10px 0;white-space:pre-line;line-height:1.7;font-size:16px;max-width:92%}
+.chat .msg.user{background:var(--sun);margin-left:auto;border-bottom-right-radius:4px}
+.chat .msg.assistant{background:#fff;border-bottom-left-radius:4px}
+.chat .who{font-size:12.5px;font-weight:800;margin:10px 0 -6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{background:#fff;border:2.5px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14.5px;font-weight:700}
+.ask{display:flex;gap:10px;align-items:stretch}
+.ask textarea{min-height:56px;flex:1}
+.ask .btn{width:auto;flex:none;padding:10px 20px;font-size:17px}
+.hint{display:block;width:100%;margin-top:18px;background:#f3f0ff;border:3px dashed var(--line);border-radius:16px;padding:12px;font-weight:800;font-size:16px}
 .hist{width:100%;border-collapse:collapse;font-size:15px}
 .hist td{padding:8px 4px;border-bottom:2px solid #d9daf0}
 .hist td:last-child{text-align:right;font-weight:800}
@@ -149,7 +160,7 @@ table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);f
 <div id="app" aria-live="polite"></div>
 <script>
 "use strict";
-const APP_VERSION = "v2";
+const APP_VERSION = "v3";
 const KEY = "zaimu.v1";
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -332,7 +343,7 @@ function viewScrolls(only){
 
 /* ---------- 相場クエスト ---------- */
 function startDrill(q){
-  cur = {kind:"drill", q, st: D.stages.find(s => s.id === q.stage), started: Date.now(), done:false};
+  cur = {kind:"drill", q, st: D.stages.find(s => s.id === q.stage), started: Date.now(), done:false, chat:[], chatOpen:false};
   const st = cur.st, ch = D.charas[st.chara], sx = stats(), ss = stageState(st, sx), no = ss.qs.indexOf(q) + 1;
   const letters = "ABCDE";
   $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">やめる</button><span class="pill">${esc(st.name)} ${no}/${ss.qs.length}</span></div>
@@ -342,11 +353,12 @@ function startDrill(q){
       ${q.type === "spot" ? `<div class="tiles">${q.vals.map(x => `<div class="tile" data-tile="${x.k}"><span>${esc(D.metrics[x.k].label)}</span><b>${mfmt(x.k, x.v)}</b><em></em></div>`).join("")}</div>` : ""}
       <div class="q">${esc(q.question)}</div>
       <div class="opts ${q.options.length === 4 ? "g2" : ""}">${q.options.map((o, i) => `<button class="opt" data-opt="${i}"><span class="k">${letters[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
-    </div><div id="result"></div>`;
+    </div><div id="result"></div><div id="chat"></div>`;
+  renderChat();
   window.scrollTo(0, 0);
 }
 function answerDrill(i){
-  if (cur.done) return; cur.done = true;
+  if (cur.done) return; cur.done = true; cur.picked = cur.q.options[i];
   const q = cur.q, st = cur.st, ok = i === q.answer, sec = Math.round((Date.now() - cur.started) / 1000);
   const sx0 = stats(), firstTime = !sx0.last[q.id];
   document.querySelectorAll(".opt").forEach(b => { const n = Number(b.dataset.opt); b.disabled = true; if (n === q.answer) b.classList.add("right"); else if (n === i) b.classList.add("wrong"); else b.classList.add("dim"); });
@@ -365,6 +377,7 @@ function answerDrill(i){
     <div class="card"><h3>${esc(D.metrics[k].label)}（${esc(D.metrics[k].mean)}）</h3>${gauge(k, rows)}<div class="explain">${esc(q.explain)}</div>${srcLine(st)}</div>
     ${ss.cleared && firstTime ? `<div class="card" style="background:var(--milk)"><h3>${esc(st.name)}の相場の巻物を手に入れた！</h3><p style="margin:6px 0 0">この業種の相場の一覧を、いつでも見返せます。${ss.perfect ? "4問すべて正解で「制覇」です。" : ""}</p></div>` : ""}
     <div class="row">${nextQ ? `<button class="btn" data-drill="${nextQ.id}">次の問題へ</button>` : `<button class="btn green" data-scroll="${st.id}">相場の巻物を見る</button>`}<button class="btn white" data-act="home">ホームへ</button></div>`;
+  renderChat();
   $("#result").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
 }
 function confetti(){
@@ -424,7 +437,7 @@ function compare(q){
 /* ---------- 本編：出題 ---------- */
 function shuffle(n){ const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function startMain(q){
-  cur = {kind:"main", q, started: Date.now(), period:"v", order: q.type === "choice" ? shuffle(q.options.length) : null, done:false};
+  cur = {kind:"main", q, started: Date.now(), period:"v", order: q.type === "choice" ? shuffle(q.options.length) : null, done:false, chat:[], chatOpen:false};
   const two = !!q.pl.prev, ch = D.charas[q.chara], letters = "ABCDE";
   const body = q.type === "choice"
     ? `<div class="opts g2">${cur.order.map((i, n) => `<button class="opt" data-mopt="${i}"><span class="k">${letters[n]}</span><span>${esc(q.options[i])}</span></button>`).join("")}</div>`
@@ -434,12 +447,13 @@ function startMain(q){
     <div class="card"><div class="qhead"><span class="tag">${esc(q.tag)}</span><h2 style="font-size:20px">${esc(q.title)}</h2></div>
       ${two ? `<div class="periods" role="group" aria-label="図に表示する期"><button data-period="p" aria-pressed="false">前期</button><button data-period="v" aria-pressed="true">当期</button></div>` : ""}
       <div class="figwrap"><div id="fig">${figure(q, "v")}</div><div>${tables(q)}</div></div></div>
-    <div class="card"><div class="q">${esc(q.question)}</div><div id="body">${body}</div></div><div id="result"></div>`;
+    <div class="card"><div class="q">${esc(q.question)}</div><div id="body">${body}</div></div><div id="result"></div><div id="chat"></div>`;
+  renderChat();
   window.scrollTo(0, 0);
 }
 function reveal(){ const q = cur.q; if (q.hideChara) $("#talk").innerHTML = talk(D.charas[q.chara], q.story, false); }
 function answerMain(i){
-  if (cur.done) return; cur.done = true;
+  if (cur.done) return; cur.done = true; cur.picked = cur.q.options[i];
   const q = cur.q, ok = i === q.answer, sec = Math.round((Date.now() - cur.started) / 1000), sx0 = stats(), firstTime = !sx0.last[q.id];
   document.querySelectorAll(".opt").forEach(b => { const n = Number(b.dataset.mopt); b.disabled = true; if (n === q.answer) b.classList.add("right"); else if (n === i) b.classList.add("wrong"); else b.classList.add("dim"); });
   const xp = ok ? (firstTime ? 15 : 3) : (firstTime ? 3 : 0);
@@ -452,6 +466,7 @@ function showMainResult(word, ok, xp, sx0, html){
   $("#result").innerHTML = `<div class="verdict"><div class="badge ${ok ? "" : "ng"}">${esc(word)}</div><div><h2>${ok ? "お見事！" : "ここを押さえよう"}</h2><div class="gain">経験値 +${xp}${sx.lv > sx0.lv ? "　レベルアップ！ Lv" + sx.lv + " " + esc(sx.rank) : ""}</div></div></div>
     <div class="card">${html}</div>${compare(q)}
     <div class="row">${nextMain(sx) ? `<button class="btn blue" data-act="main">次の決算書へ</button>` : ""}<button class="btn white" data-act="home">ホームへ</button></div>`;
+  renderChat();
   $("#result").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
 }
 async function gradeEssay(){
@@ -464,7 +479,7 @@ async function gradeEssay(){
   try {
     const res = await post({action:"grade", id:q.id, lv:q.lv, tag:q.tag, industry:q.industry, sec, unit:D.unit, question:q.question, story:q.story, bs:q.bs, pl:q.pl, rubric:q.rubric, model:q.model, answer:answerText});
     if (!res.ok) throw new Error(res.error || "採点に失敗しました");
-    cur.done = true; lockEssay();
+    cur.done = true; lockEssay(); cur.picked = answerText; cur.score = res.score;
     const sx0 = stats(), xp = Math.round(res.score / 5);
     record({id:q.id, lv:q.lv, type:"essay", kind:"main", tag:q.tag, industry:q.industry, score:res.score, sec, answer:answerText, xp}, true);
     const li = a => (a || []).map(x => `<li>${esc(x)}</li>`).join("");
@@ -477,9 +492,10 @@ async function gradeEssay(){
 }
 function lockEssay(){ document.querySelectorAll("#body textarea").forEach(t => t.readOnly = true); const b = document.querySelector('[data-act="grade"]'); if (b) b.remove(); $("#gmsg").textContent = ""; }
 function selfGrade(q, sec, answerText){
-  cur.self = {sec, answerText};
+  cur.self = {sec, answerText}; cur.picked = answerText;
   $("#result").innerHTML = `<div class="card" style="margin-top:20px"><div class="fb"><h3>採点の観点</h3><ul>${q.rubric.map(r => `<li>${esc(r)}</li>`).join("")}</ul><h3>模範解答</h3><div class="explain">${esc(q.model)}</div></div>
     <p style="margin:16px 0 4px;font-weight:800">自分の答えはどうでしたか。</p><div class="row"><button class="btn green" data-self="100">ほぼ書けた</button><button class="btn blue" data-self="50">半分くらい</button><button class="btn white" data-self="0">書けなかった</button></div></div>`;
+  renderChat();
   $("#result").scrollIntoView({block:"start"});
 }
 function finishSelf(score){
@@ -491,6 +507,75 @@ function viewMainList(){
   const sx = stats();
   $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">本編</span></div><div class="map">${D.questions.map(q => { const a = sx.last[q.id]; const r = a ? (a.type === "choice" ? (a.ok ? "ok" : "ng") : (a.score >= 70 ? "ok" : "ng")) : ""; return `<button class="node" data-main="${q.id}"><span class="nm"><b>${esc(q.title)}</b><span class="note">${esc(q.tag)}</span></span><span class="pips"><i class="${r}"></i></span></button>`; }).join("")}</div>`;
   window.scrollTo(0, 0);
+}
+
+/* ---------- Claudeに聞く ---------- */
+function chatCtx(){
+  const q = cur.q, after = cur.done, c = {"段階": after ? "回答後" : "回答前"};
+  const benchText = st => Object.keys(st.bench).map(k => D.metrics[k].label + " " + mfmt(k, st.bench[k])).join("、");
+  const allText = () => Object.keys(D.all).map(k => D.metrics[k].label + " " + mfmt(k, D.all[k])).join("、");
+  if (cur.kind === "drill") {
+    const st = cur.st, m = D.metrics[q.metric];
+    c["種類"] = "相場クエスト（" + {guess:"相場当て",judge:"高い？低い？",spot:"異常値さがし"}[q.type] + "）";
+    c["業種"] = st.name; c["社長の言葉"] = q.line; c["問題"] = q.question; c["選択肢"] = q.options;
+    if (q.type === "spot") c["会社の数字"] = q.vals.map(x => D.metrics[x.k].label + " " + mfmt(x.k, x.v));
+    else c["指標"] = m.label + "（" + m.calc + "）";
+    if (after) {
+      const s = D.sources[st.src];
+      c["正解"] = q.options[q.answer]; c["受講者の回答"] = cur.picked; c["解説"] = q.explain;
+      c["この業種の相場"] = benchText(st); c["全産業の相場"] = allText(); c["相場の出典"] = s.name + "「" + st.srcLabel + "」。" + s.note;
+    }
+  } else {
+    const row = x => x.k + " " + x.v + (typeof x.p === "number" ? "（前期 " + x.p + "）" : "");
+    const p = q.pl, pv = p.prev;
+    c["種類"] = "本編（" + q.tag + "）"; c["社長の言葉"] = q.story; c["問題"] = q.question;
+    c["決算書"] = {"単位": D.unit, "資産": q.bs.assets.map(row), "負債・純資産": q.bs.claims.map(row),
+      "損益": ["売上高 " + p.sales + (pv ? "（前期 " + pv.sales + "）" : ""), "売上原価 " + p.cogs + (pv ? "（前期 " + pv.cogs + "）" : ""), "販管費 " + p.sga + (pv ? "（前期 " + pv.sga + "）" : "")].concat((p.extra || []).map(e => e[0] + " " + e[1]))};
+    if (q.type === "choice") c["選択肢"] = q.options; else c["回答欄"] = q.fields;
+    if (!q.hideChara || after) c["業種"] = q.industry;
+    if (after) {
+      c["受講者の回答"] = cur.picked;
+      if (q.type === "choice") { c["正解"] = q.options[q.answer]; c["解説"] = q.explain; }
+      else { c["採点の観点"] = q.rubric; c["模範解答"] = q.model; if (typeof cur.score === "number") c["採点結果"] = cur.score + "点"; }
+      const st = D.stages.find(s => s.id === q.benchStage);
+      if (st) { const s = D.sources[st.src]; c["この業種の相場"] = benchText(st); c["相場の出典"] = s.name + "「" + st.srcLabel + "」。" + s.note; }
+    }
+  }
+  return c;
+}
+function renderChat(){
+  const el = $("#chat"); if (!el || !cur) return;
+  const after = cur.done, box = $("#askbox"), draft = box ? box.value : "";
+  if (!after && !cur.chatOpen) { el.innerHTML = `<button class="hint" data-act="openchat">Claudeにヒントを聞く</button>`; return; }
+  if (!S.gasUrl) { el.innerHTML = `<div class="card chat"><h3>Claudeに聞く</h3><p class="note" style="margin:6px 0 0">設定で記録先を登録すると、ここでClaudeに質問できます。</p></div>`; return; }
+  const sugg = after
+    ? (cur.kind === "drill" ? ["なぜこの相場になるの？", "実務ではこの数字をどう使う？", "社長にまず何を聞く？"] : ["どの順番で数字を見ればよかった？", "社長にまず何を聞く？", "打ち手を1つ挙げるなら？"])
+    : ["ヒントをください", "どこから見ればいい？"];
+  const msgs = cur.chat.map(m => `<div class="who" style="${m.role === "user" ? "text-align:right" : ""}">${m.role === "user" ? "あなた" : "Claude"}</div><div class="msg ${m.role}">${esc(m.content)}</div>`).join("");
+  el.innerHTML = `<div class="card chat"><div class="qhead"><h3>Claudeに聞く</h3><span class="note">${after ? "この問題について何でも質問できます" : "答えは言わずにヒントを出します"}</span></div>
+    <div id="msgs">${msgs}${cur.chatBusy ? `<div class="who">Claude</div><div class="msg assistant">考え中…</div>` : ""}</div>
+    <div class="chips">${sugg.map(t => `<button class="chip" data-ask="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <div class="ask"><textarea id="askbox" rows="2" placeholder="質問を書く" autocomplete="off"></textarea><button class="btn green" data-act="ask" ${cur.chatBusy ? "disabled" : ""}>送る</button></div>
+    <p id="askmsg" class="note" style="margin:8px 0 0">${cur.chatErr ? `<span class="err">${esc(cur.chatErr)}</span>` : ""}</p></div>`;
+  $("#askbox").value = draft;
+}
+async function sendChat(text){
+  const mine = cur; text = (text || "").trim();
+  if (!mine || mine.chatBusy || !text) return;
+  mine.chat.push({role:"user", content:text}); mine.chatBusy = true; mine.chatErr = "";
+  const box = $("#askbox"); if (box) box.value = "";
+  renderChat();
+  try {
+    const res = await post({action:"chat", id:mine.q.id, context:chatCtx.call(null), messages:mine.chat.slice(-12)});
+    if (!res.ok) throw new Error(res.error || "返答をもらえませんでした");
+    mine.chat.push({role:"assistant", content:res.reply});
+  } catch(e) {
+    mine.chat.pop(); mine.chatErr = "送れませんでした：" + e.message;
+    if (cur === mine) { mine.chatBusy = false; renderChat(); const b = $("#askbox"); if (b) b.value = text; }
+    mine.chatBusy = false; return;
+  }
+  mine.chatBusy = false;
+  if (cur === mine) { renderChat(); const last = document.querySelector("#msgs .msg:last-child"); if (last) last.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"nearest"}); }
 }
 
 /* ---------- 記録と送信 ---------- */
@@ -555,7 +640,10 @@ document.addEventListener("click", e => {
   if (d.scroll) return viewScrolls(d.scroll);
   if (d.period) { cur.period = d.period; document.querySelectorAll(".periods button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.period === cur.period))); $("#fig").innerHTML = figure(cur.q, cur.period); return; }
   if (d.self !== undefined) return finishSelf(Number(d.self));
+  if (d.ask) return sendChat(d.ask);
   switch (d.act) {
+    case "openchat": cur.chatOpen = true; renderChat(); { const b = $("#askbox"); if (b) b.focus(); } return;
+    case "ask": return sendChat($("#askbox").value);
     case "home": return viewHome();
     case "map": return viewMap();
     case "scrolls": return viewScrolls();
