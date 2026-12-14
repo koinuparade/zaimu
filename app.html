@@ -160,7 +160,7 @@ table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);f
 <div id="app" aria-live="polite"></div>
 <script>
 "use strict";
-const APP_VERSION = "v3";
+const APP_VERSION = "v4";
 const KEY = "zaimu.v1";
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -175,7 +175,7 @@ let D = null;          // questions.json
 let cur = null;        // 出題中の状態
 
 function load(){
-  const base = {answers:[], queue:[], gasUrl:"", secret:"", portalUrl:""};
+  const base = {answers:[], queue:[], gasUrl:"", secret:"", portalUrl:"", syncN:0};
   try { return Object.assign(base, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){ return base; }
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
@@ -291,6 +291,7 @@ function viewHome(){
     <div class="row"><button class="btn white" data-act="map">業種の地図</button><button class="btn white" data-act="scrolls">相場の巻物</button>${S.answers.length ? `<button class="btn white" data-act="history">記録</button>` : ""}</div>
     ${S.gasUrl ? "" : `<p class="note" style="margin-top:18px;color:var(--ink)">記録先が未設定です。成績はこの端末にだけ残ります。設定から登録できます。</p>`}
     ${S.queue.length ? `<p class="note" style="color:var(--ink)">未送信の記録が${S.queue.length}件あります。次に解いたときに再送します。</p>` : ""}
+    ${S.gasUrl && S.answers.some(a => !a.sy) ? `<p class="note" style="color:var(--ink)">ほかの端末へまだ送れていない成績が${S.answers.filter(a => !a.sy).length}件あります。通信できるときに自動で送ります。</p>` : ""}
     <p class="note" style="margin-top:18px;color:var(--ink)">${APP_VERSION}　相場クエスト${D.drill.length}問　本編${D.questions.length}問</p>`;
 }
 
@@ -583,7 +584,7 @@ function record(a, alreadyLogged){
   a.date = today(); a.at = new Date().toISOString();
   S.answers.push(a);
   if (S.gasUrl && !alreadyLogged) S.queue.push(a);
-  save(); flush();
+  save(); flush().then(sync);
 }
 async function post(payload){
   const r = await fetch(S.gasUrl, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({secret:S.secret}, payload))});
@@ -605,20 +606,71 @@ async function flush(){
   flushing = false;
 }
 
+/* ---------- 端末間の同期 ---------- */
+// 成績（S.answers）を記録先の「同期」シートと突き合わせ、iPhone・iPadなど複数の端末で同じ成績にそろえる。
+const keyOf = a => a.at + "|" + a.id;
+function cleanAnswer(o){
+  if (!o || typeof o !== "object") return null;
+  const id = String(o.id || ""), at = String(o.at || ""), date = String(o.date || "");
+  if (!id || !/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(at) || !/^\d{4}-\d\d-\d\d$/.test(date)) return null;
+  const a = {id, lv: Number(o.lv) || 0, type: o.type === "essay" ? "essay" : "choice", kind: o.kind === "drill" ? "drill" : "main",
+    tag: String(o.tag || ""), industry: String(o.industry || ""), sec: Number(o.sec) || 0, date, at, sy: 1};
+  if (a.type === "choice") a.ok = !!o.ok; else a.score = Math.max(0, Math.min(100, Math.round(Number(o.score) || 0)));
+  if (o.self) a.self = true;
+  if (typeof o.xp === "number" && isFinite(o.xp)) a.xp = o.xp;
+  return a;
+}
+let syncing = false, syncAgain = false, lastSync = 0;
+async function sync(){
+  if (!S.gasUrl) return {ok:false, added:0};
+  if (syncing) { syncAgain = true; return {ok:false, added:0}; }
+  syncing = true;
+  let ok = false, added = 0;
+  try {
+    for (let round = 0; round < 30; round++) {
+      const mine = S.answers.filter(a => !a.sy).slice(0, 200);
+      const rows = mine.map(a => { const d = Object.assign({}, a); delete d.answer; delete d.sy; return {k: keyOf(a), d: JSON.stringify(d)}; });
+      const res = await post({action:"sync", from: S.syncN || 0, rows});
+      if (!res.ok) { ok = false; break; }
+      ok = true;
+      mine.forEach(a => { a.sy = 1; });
+      const have = new Set(S.answers.map(keyOf));
+      (res.rows || []).forEach(s => {
+        let a = null;
+        try { a = cleanAnswer(JSON.parse(s)); } catch(e) {}
+        if (!a || have.has(keyOf(a))) return;
+        have.add(keyOf(a)); S.answers.push(a); added++;
+      });
+      S.syncN = Number(res.next) || 0;
+      save();
+      if (!res.more && !S.answers.some(a => !a.sy)) break;
+    }
+  } catch(e) { ok = false; }
+  if (added) {
+    S.answers.sort((x, y) => x.at < y.at ? -1 : x.at > y.at ? 1 : 0); save();
+    if (D && document.querySelector(".hero")) viewHome();   // ホーム表示中だけ描き直す
+  }
+  syncing = false; lastSync = Date.now();
+  if (syncAgain) { syncAgain = false; return sync(); }
+  return {ok, added};
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && D && Date.now() - lastSync > 15000) flush().then(sync); });
+
 /* ---------- 設定・記録 ---------- */
 function viewSettings(msg){
   $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">設定</span></div>
     <div class="card"><label class="f" for="gas" style="margin-top:0">記録先のURL</label><input id="gas" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(S.gasUrl)}">
       <label class="f" for="sec">合言葉</label><input id="sec" type="password" autocomplete="off" value="${esc(S.secret)}">
       <label class="f" for="portal">ポータルのURL（任意）</label><input id="portal" type="url" inputmode="url" autocomplete="off" placeholder="https://koinuparade.github.io/" value="${esc(S.portalUrl)}">
-      <div class="row"><button class="btn green" data-act="savecfg">保存して接続を確かめる</button></div><p id="cfgmsg" class="note" style="margin-top:12px">${msg || "URLと合言葉はこの端末にだけ保存します。"}</p></div>
-    <div class="card"><p>この端末の成績を消します。レベルと地図も最初に戻ります。スプレッドシートの記録は消えません。</p><button class="btn white" data-act="reset">この端末の成績を消す</button></div>`;
+      <div class="row"><button class="btn green" data-act="savecfg">保存して接続を確かめる</button></div><p id="cfgmsg" class="note" style="margin-top:12px">${msg || "URLと合言葉はこの端末にだけ保存します。ほかの端末にも同じURLと合言葉を入れると、成績が端末どうしでそろいます。"}</p></div>
+    <div class="card"><p>この端末の成績を消します。レベルと地図も最初に戻ります。スプレッドシートの記録は消えません。記録先につないでいる間は、次に同期したときに「同期」シートの成績がこの端末へ戻ります。</p><button class="btn white" data-act="reset">この端末の成績を消す</button></div>`;
 }
 async function saveCfg(){
   S.gasUrl = $("#gas").value.trim(); S.secret = $("#sec").value; S.portalUrl = $("#portal").value.trim(); save();
   if (!S.gasUrl) { $("#cfgmsg").textContent = "保存しました。記録先は未設定です。"; return; }
   $("#cfgmsg").textContent = "接続を確かめています…";
-  try { const r = await post({action:"ping"}); $("#cfgmsg").innerHTML = r.ok ? "保存しました。記録先につながりました。" : `<span class="err">つながりましたが拒否されました：${esc(r.error || "")}</span>`; if (r.ok) flush(); }
+  try { const r = await post({action:"ping"}); $("#cfgmsg").innerHTML = r.ok ? "保存しました。記録先につながりました。" : `<span class="err">つながりましたが拒否されました：${esc(r.error || "")}</span>`;
+    if (r.ok) { await flush(); const s = await sync(); const m = $("#cfgmsg"); if (m && s.ok) m.textContent = "保存しました。記録先につながりました。成績を同期しました（" + S.answers.length + "件）。"; } }
   catch(e) { $("#cfgmsg").innerHTML = `<span class="err">つながりません：${esc(e.message)}。URLとデプロイの公開範囲を確かめてください。</span>`; }
 }
 function viewHistory(){
@@ -655,14 +707,14 @@ document.addEventListener("click", e => {
     case "settings": return viewSettings();
     case "savecfg": return saveCfg();
     case "history": return viewHistory();
-    case "reset": if (d.sure) { S.answers = []; S.queue = []; save(); viewHome(); } else { d.sure = "1"; t.textContent = "もう一度押すと消えます"; } return;
+    case "reset": if (d.sure) { S.answers = []; S.queue = []; S.syncN = 0; save(); viewHome(); } else { d.sure = "1"; t.textContent = "もう一度押すと消えます"; } return;
   }
 });
 
 /* ---------- 起動 ---------- */
 fetch("questions.json?t=" + Date.now(), {cache:"no-store"})
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(d => { D = d; viewHome(); flush(); })
+  .then(d => { D = d; viewHome(); flush().then(sync); })
   .catch(() => { $("#app").innerHTML = `<div class="card"><h2>財務道場</h2><p class="err" style="margin-top:12px">問題を読み込めませんでした。通信を確かめて、もう一度開いてください。</p></div>`; });
 </script>
 </body>
