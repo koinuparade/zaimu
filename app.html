@@ -154,13 +154,64 @@ table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);f
 .hist{width:100%;border-collapse:collapse;font-size:15px}
 .hist td{padding:8px 4px;border-bottom:2px solid #d9daf0}
 .hist td:last-child{text-align:right;font-weight:800}
+/* 場面（v5） */
+.btn.purple{background:var(--purple)}
+.scene{background:var(--milk);border:3px solid var(--line);border-radius:16px;padding:14px;margin:8px 0 4px}
+.scene .snote{font-size:12.5px;font-weight:700;color:var(--mute);text-align:center;margin-top:8px}
+.g100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:330px;margin:0 auto}
+.g100 i{display:block;aspect-ratio:1;border:2.5px solid var(--line);border-radius:50%;background:#fff;transition:transform .45s,opacity .45s,background-color .35s}
+.g100.tile i{border-radius:5px}
+.g100 i.out{opacity:.16;transform:scale(.55)}
+.g100 i.keep{animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.16)}}
+.g100.sm{max-width:160px;gap:2px}
+.g100.sm i{border-width:1.5px}
+.g100.xs{max-width:84px;gap:1px;margin:6px 0 0}
+.g100.xs i{border-width:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:12px;font-size:14px;font-weight:800;min-height:22px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{width:15px;height:15px;border:2.5px solid var(--line);border-radius:4px;display:inline-block}
+.cap{font-size:18.5px;font-weight:800;line-height:1.6;min-height:3.3em;margin:14px 0 6px}
+.steps{display:flex;gap:10px;align-items:center;margin-top:10px}
+.steps .btn{flex:1}
+.memo{background:var(--sun);border:3px dashed var(--line);border-radius:14px;padding:10px 14px;font-weight:800;margin:10px 0}
+.tl .trk,.tl .ticks,.hb .row2{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px;font-weight:800;line-height:1.3}
+.tl .trk{margin:9px 0}
+.tl .lane{position:relative;height:28px;border:3px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.tl .seg{position:absolute;top:0;bottom:0;width:0;transition:width .9s ease-out;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;border-right:2.5px solid var(--line)}
+.tl .ticks{font-size:11.5px;color:var(--mute)}
+.tl .ticks div{position:relative;height:18px}
+.tl .ticks em{position:absolute;top:0;font-style:normal;transform:translateX(-50%)}
+.tl .ticks em:first-child{transform:none}
+.tl .ticks em:last-child{transform:translateX(-100%)}
+.hb .row2{margin:10px 0}
+.hb .lane{position:relative;height:32px;border:3px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
+.hb .lane i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .9s ease-out;border-right:2.5px solid var(--line)}
+.hb .lane em{position:absolute;right:10px;top:0;bottom:0;display:flex;align-items:center;font-style:normal;font-size:13.5px;font-weight:800;background:rgba(255,255,255,.82);padding:0 6px;border-radius:8px;margin:3px 0}
+.ppl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:330px;margin:0 auto}
+.ppl svg{width:100%;height:auto;display:block;opacity:0;transform:translateY(8px) scale(.6);transition:opacity .35s,transform .35s}
+.ppl svg.on{opacity:1;transform:none}
+.duo{display:grid;gap:12px;align-items:start}
+.duo h4{margin:0 0 6px;font-size:14px;text-align:center;line-height:1.3}
+.duo .v{text-align:center;font-weight:800;font-size:19px;margin-top:6px}
+.st{display:inline-block;font-size:12.5px;font-weight:800;border:2.5px solid var(--line);border-radius:8px;padding:1px 8px;white-space:nowrap}
+.st.ok{background:#d9f7e6} .st.calc{background:#e3efff} .st.unv{background:#ffe0e5}
+.avgcard{background:var(--milk);margin-bottom:18px}
+.avgcard .btn{margin-top:12px}
+.figrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:14px;padding:9px 12px;box-shadow:0 4px 0 var(--line);margin-top:10px}
+.figrow.lock{background:#e7e7ef;box-shadow:none;color:#8a8aa0}
+.figrow .nm{flex:1;min-width:0}
+.figrow .nm b{display:block;font-size:16.5px}
+.figrow .val{font-weight:800;font-size:16px;white-space:nowrap}
+.timer{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){.g100 i,.tl .seg,.hb .lane i,.ppl svg{transition:none}.g100 i.keep{animation:none}}
 </style>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
 <script>
 "use strict";
-const APP_VERSION = "v4";
+const APP_VERSION = "v5";
 const KEY = "zaimu.v1";
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -269,6 +320,255 @@ function talk(ch, text, mystery){
   return `<div class="talk"><div class="av">${avatar(ch, 84, mystery)}<div class="nm">${mystery ? "？？？" : esc(ch.name)}</div><div class="ti">${mystery ? "なぞの社長" : esc(ch.title) + "<br>" + ch.age + "歳"}</div></div><div class="bubble">${esc(text)}</div></div>`;
 }
 
+/* ---------- 場面の絵（v5） ---------- */
+// 数字を必ず絵と動きで見せる。grid=100円玉・床100マス、cal=お金のカレンダー、bars=長さくらべ、people=人の数。
+const SC = {coin:"#ffc93c", cost:"#8f93b8", sga:"#3aa0ff", pay:"#ff5d73", dep:"#a66bff", int:"#1b1b3a", profit:"#2fbf71", va:"#2fbf71",
+  own:"#2fbf71", debt:"#ff5d73", other:"#c9c9d6", cur:"#9fd3ff", fix:"#2b6fd6", gain:"#ffc93c", ar:"#3aa0ff", inv:"#ff9f1c", ap:"#a66bff", gap:"#ff5d73"};
+const PERSON = `<svg viewBox="0 0 40 52" aria-hidden="true"><circle cx="20" cy="13" r="10" fill="#f4d0aa" stroke="#1b1b3a" stroke-width="3"/><path d="M4 50c0-16 7-23 16-23s16 7 16 23z" fill="#3aa0ff" stroke="#1b1b3a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const after2 = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+function gridHTML(shape, size){ return `<div class="g100 ${shape === "tile" ? "tile" : ""} ${size || ""}">${"<i></i>".repeat(100)}</div>`; }
+function gridSet(root, parts){
+  if (!root) return;
+  const cells = root.querySelectorAll("i"); let n = 0;
+  (parts || []).forEach(p => {
+    const col = SC[p.c] || p.c;
+    for (let j = 0; j < p.n && n < 100; j++, n++) {
+      const e = cells[n];
+      e.style.transitionDelay = (n % 10) * 22 + "ms";
+      e.style.background = typeof p.f === "number" ? `linear-gradient(to top,${col} ${Math.round(p.f * 100)}%,#fff ${Math.round(p.f * 100)}%)` : col;
+      e.className = p.s || "";
+    }
+  });
+  for (; n < 100; n++) { cells[n].style.background = "#fff"; cells[n].className = ""; }
+}
+function legendHTML(parts){
+  const ls = (parts || []).filter(p => p.l);
+  return `<div class="legend">${ls.map(p => `<span><b style="background:${SC[p.c] || p.c}"></b>${esc(p.l)}</span>`).join("")}</div>`;
+}
+// 割合（％）を100個の丸・マスに置きかえる。端数は1個を途中まで塗る。
+function pctParts(v, c){
+  const x = Math.max(0, Math.min(100, v)), full = Math.floor(x + 1e-9), fr = x - full, parts = [];
+  if (full) parts.push({n: full, c});
+  if (fr >= 0.05 && full < 100) parts.push({n: 1, c, f: fr});
+  return parts;
+}
+function sceneMount(el, sc){
+  if (sc.t === "grid") el.innerHTML = gridHTML(sc.shape) + `<div class="lg">${legendHTML([])}</div>`;
+  else if (sc.t === "cal") {
+    const ticks = []; for (let d = 0; d <= sc.span; d += 30) ticks.push(`<em style="left:${(d / sc.span * 100).toFixed(1)}%">${d}日</em>`);
+    el.innerHTML = `<div class="tl">${sc.tracks.map((t, i) => `<div class="trk" data-trk="${i}" style="visibility:hidden"><span>${esc(t.l)}</span><span class="lane">${t.segs.map(s => `<i class="seg" data-w="${((s.to - s.from) / sc.span * 100).toFixed(2)}" style="left:${(s.from / sc.span * 100).toFixed(2)}%;background:${SC[s.c] || s.c}">${esc(s.l || "")}</i>`).join("")}</span></div>`).join("")}<div class="ticks"><span></span><div>${ticks.join("")}</div></div></div>`;
+  }
+  else if (sc.t === "bars") el.innerHTML = `<div class="hb">${sc.rows.map((r, i) => `<div class="row2" data-row="${i}" style="visibility:hidden"><span>${esc(r.l)}</span><span class="lane"><i style="background:${SC[r.c] || r.c}"></i><em>${esc(r.text)}</em></span></div>`).join("")}</div>`;
+  else if (sc.t === "people") el.innerHTML = `<div class="ppl">${PERSON.repeat(sc.n)}</div>`;
+}
+// i = -1 は、答えが見えない出題前の状態
+function sceneStep(el, sc, i){
+  if (!el) return;
+  const st = sc.steps[Math.max(0, i)], blank = i < 0;
+  if (sc.t === "grid") { gridSet(el.querySelector(".g100"), st.parts); el.querySelector(".lg").innerHTML = legendHTML(st.parts); }
+  else if (sc.t === "cal") el.querySelectorAll(".trk").forEach((t, n) => { const on = !blank && (st.show || []).includes(n); t.style.visibility = on ? "visible" : "hidden"; t.querySelectorAll(".seg").forEach(s => { s.style.width = on ? s.dataset.w + "%" : "0"; }); });
+  else if (sc.t === "bars") el.querySelectorAll(".row2").forEach((r, n) => { const on = !blank && n < st.show; r.style.visibility = on ? "visible" : "hidden"; r.querySelector("i").style.width = on ? Math.min(100, sc.rows[n].v / sc.max * 100).toFixed(1) + "%" : "0"; });
+  else if (sc.t === "people") el.querySelectorAll("svg").forEach((p, n) => { p.style.transitionDelay = n * 60 + "ms"; p.classList.toggle("on", !blank && n < st.n); });
+}
+// 指標の値を、種類に合った絵でくらべる。items: [{l:名前, v:値またはnull（？で隠す）, c:色}]
+function metricKind(k){ const u = D.metrics[k].unit; return u === "%" ? "pct" : u === "か月" ? "mon" : "turn"; }
+function sceneNote(k){
+  const kind = metricKind(k);
+  if (kind === "pct") return k === "equity" || k === "debt" ? "マス1個が、総資産100マスのうちの1マス" : "丸1個が、売上100円のうちの1円";
+  return kind === "mon" ? "棒の長さが、月商の何か月分か" : "棒の長さが、1年で総資産の何倍を売るか";
+}
+function cmpHTML(k, items){
+  const kind = metricKind(k);
+  if (kind === "pct") return `<div class="duo" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">${items.map(it => `<div><h4>${esc(it.l)}</h4>${gridHTML(k === "equity" || k === "debt" ? "tile" : "coin", "sm")}<div class="v">${it.v === null ? "？" : mfmt(k, it.v)}</div></div>`).join("")}</div><div class="snote">${sceneNote(k)}</div>`;
+  const max = Math.max(...items.map(it => it.v || 0), kind === "mon" ? 2 : 1.2) * 1.12;
+  return `<div class="hb">${items.map(it => `<div class="row2"><span>${esc(it.l)}</span><span class="lane"><i style="background:${it.c}" data-w="${it.v === null ? 0 : Math.max(0, it.v / max * 100).toFixed(1)}"></i><em>${it.v === null ? "？" : mfmt(k, it.v)}</em></span></div>`).join("")}</div><div class="snote">${sceneNote(k)}</div>`;
+}
+function cmpShow(el, k, items){
+  if (!el) return;
+  el.innerHTML = cmpHTML(k, items);
+  const tok = el.dataset.tok = String(Math.random());
+  after2(() => {
+    if (el.dataset.tok !== tok) return;   // その間に描き直されていたら何もしない
+    if (metricKind(k) === "pct") el.querySelectorAll(".g100").forEach((g, n) => gridSet(g, items[n].v === null ? [] : pctParts(items[n].v, items[n].c)));
+    else el.querySelectorAll(".lane i").forEach(b => { b.style.width = b.dataset.w + "%"; });
+  });
+}
+function miniHTML(k, v){
+  if (metricKind(k) === "pct") return `<div data-mini="${k}" data-v="${v}">${gridHTML(k === "equity" || k === "debt" ? "tile" : "coin", "xs")}</div>`;
+  const max = metricKind(k) === "mon" ? 6 : 3;
+  return `<div class="hb" style="margin-top:6px"><span class="lane" style="display:block;height:16px;border-width:2.5px"><i style="background:var(--blue);width:${Math.max(2, Math.min(100, v / max * 100)).toFixed(1)}%"></i></span></div>`;
+}
+function miniPaint(){ document.querySelectorAll("[data-mini]").forEach(m => gridSet(m.querySelector(".g100"), pctParts(Number(m.dataset.v), "var(--blue)"))); }
+
+/* ---------- ふつう商事（平均の1社） ---------- */
+const GAPS = [0, 1, 2, 4, 7, 14];   // 連続正解の回数ごとの、次の復習までの日数
+const NEW_PER_DAY = 2, FAST_SEC = 5;
+let moreDay = "";                    // 「先に進む」を押した日
+function avgState(){
+  const by = {}, t = today();
+  S.answers.forEach(a => { if (a.kind === "scene") (by[a.id] = by[a.id] || []).push(a); });
+  const info = D.avg.figs.map(f => {
+    const as = by[f.id] || [], last = as[as.length - 1];
+    let streak = 0; for (let i = as.length - 1; i >= 0 && as[i].ok; i--) streak++;
+    const quick = as.slice().reverse().find(a => a.tag === "早押し");
+    return {f, n: as.length, streak, last, due: !!last && dayShift(last.date, GAPS[Math.min(streak, GAPS.length - 1)]) <= t,
+      firstToday: as.length > 0 && as[0].date === t, fast: !!(quick && quick.ok && quick.sec <= FAST_SEC)};
+  });
+  return {info, learned: info.filter(x => x.n), fresh: info.filter(x => !x.n),
+    dues: info.filter(x => x.due).sort((a, b) => a.last.at < b.last.at ? -1 : 1),
+    newToday: info.filter(x => x.firstToday).length, fast: info.filter(x => x.fast).length};
+}
+function nextScene(){
+  const s = avgState();
+  if (s.dues.length) return {fig: s.dues[0].f, review: true};
+  if (s.fresh.length && (moreDay === today() || s.newToday < NEW_PER_DAY)) return {fig: s.fresh[0].f, review: false};
+  return null;
+}
+function stChip(f){ return `<span class="st ${f.status}">${esc(D.avg.status[f.status].short)}</span>`; }
+function avgSrc(f){
+  const s = D.sources[f.status === "unv" ? "jittai" : "gaikyo"];
+  return `<div class="src">${stChip(f)}　${esc(D.avg.status[f.status].long)}<br>出典：<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>。${esc(D.avg.about)}</div>`;
+}
+function startScene(fig, review, replay){
+  const ch = D.charas[D.avg.chara], no = D.avg.figs.indexOf(fig) + 1, chap = D.avg.chapters.find(c => c.id === fig.ch);
+  cur = {kind:"scene", q: fig, fig, review: !!review, replay: !!replay, step: 0, quiz: false, order: shuffle(fig.options.length), started: Date.now(), done: false, chat: [], chatOpen: false};
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">やめる</button><span class="pill">${esc(D.avg.name)} ${no}/${D.avg.figs.length}</span></div>
+    ${talk(ch, review ? "さて、" + fig.label + "の場面です。絵を思い出して、数字を答えてくださいな。ふつうが一番、ですわ。" : fig.line)}
+    <div class="card"><div class="qhead"><span class="tag">${esc(chap.name)}</span>${review ? `<span class="tag" style="background:#e3efff">復習</span>` : ""}<h2 style="font-size:20px">${esc(fig.label)}</h2></div>
+      <div class="scene"><div id="scene"></div></div><div id="lesson"></div></div>
+    <div id="quiz"></div><div id="result"></div><div id="chat"></div>`;
+  sceneMount($("#scene"), fig.scene);
+  if (review) { after2(() => sceneStep($("#scene"), fig.scene, -1)); renderQuiz(); }
+  else { after2(() => sceneStep($("#scene"), fig.scene, 0)); renderLesson(); }
+  renderChat();
+  window.scrollTo(0, 0);
+}
+function renderLesson(){
+  const f = cur.fig, n = f.scene.steps.length, i = cur.step, last = i === n - 1;
+  $("#lesson").innerHTML = `<div class="cap">${esc(f.scene.steps[i].cap)}</div>
+    ${last ? `<div class="memo">覚える一言：${esc(f.memo)}</div>` : ""}
+    <div class="steps"><button class="btn white" data-act="sprev" ${i === 0 ? "disabled" : ""}>もどる</button>${last ? (cur.replay ? `<button class="btn white" data-act="avgmap">場面の地図へ</button>` : `<button class="btn" data-act="squiz">確かめる</button>`) : `<button class="btn green" data-act="snext">つぎへ</button>`}<span class="note" style="font-weight:800">${i + 1}/${n}</span></div>`;
+}
+function lessonMove(d){
+  const n = cur.fig.scene.steps.length; cur.step = Math.max(0, Math.min(n - 1, cur.step + d));
+  sceneStep($("#scene"), cur.fig.scene, cur.step); renderLesson();
+}
+function renderQuiz(){
+  const f = cur.fig, letters = "ABCDE";
+  cur.quiz = true; cur.started = Date.now();
+  if (!cur.review) { sceneStep($("#scene"), f.scene, -1); $("#lesson").innerHTML = `<p class="note" style="margin:12px 0 0;font-weight:800;color:var(--ink)">絵を思い出して、下の問題に答えてください。</p>`; }
+  $("#quiz").innerHTML = `<div class="card" style="margin-top:18px"><div class="q">${esc(f.question)}</div><div class="opts g2">${cur.order.map((i, n) => `<button class="opt" data-sopt="${i}"><span class="k">${letters[n]}</span><span>${esc(f.options[i])}</span></button>`).join("")}</div></div>`;
+  renderChat();
+  if (!cur.review) $("#quiz").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"nearest"});
+}
+function answerScene(i){
+  if (!cur || cur.done) return; cur.done = true; cur.picked = cur.fig.options[i];
+  const f = cur.fig, ok = i === f.answer, sec = Math.round((Date.now() - cur.started) / 1000), sx0 = stats(), firstTime = !sx0.last[f.id];
+  document.querySelectorAll(".opt").forEach(b => { const n = Number(b.dataset.sopt); b.disabled = true; if (n === f.answer) b.classList.add("right"); else if (n === i) b.classList.add("wrong"); else b.classList.add("dim"); });
+  const combo = ok ? sx0.combo + 1 : 0;
+  const xp = ok ? (firstTime ? 10 : 4) + (combo >= 3 ? 2 : 0) : (firstTime ? 2 : 1);
+  record({id:f.id, lv:0, type:"choice", kind:"scene", tag: cur.review ? "復習" : "場面", industry:D.avg.name, ok, sec, answer:f.options[i], xp});
+  sceneStep($("#scene"), f.scene, f.scene.steps.length - 1);
+  const sx = stats(), nx = nextScene(), s = avgState();
+  if (ok) confetti();
+  const nextBtn = nx ? `<button class="btn" data-act="scene">${nx.review ? "次の復習へ" : "次の場面へ"}</button>`
+    : (s.fresh.length ? `<button class="btn" data-act="more">先に進む<small>きょうの分は完了。新しい数字をもう1個</small></button>` : "");
+  $("#result").innerHTML = `<div class="verdict"><div class="badge ${ok ? "" : "ng"}">${ok ? "正解" : "おしい"}</div><div><h2>${ok ? (combo >= 3 ? combo + "連続正解！" : "お見事！") : "場面でもう一度"}</h2><div class="gain">経験値 +${xp}${sx.lv > sx0.lv ? "　レベルアップ！ Lv" + sx.lv + " " + esc(sx.rank) : ""}</div></div></div>
+    <div class="card"><h3>${esc(f.label)}：${esc(f.disp)}</h3><div class="memo">覚える一言：${esc(f.memo)}</div><div class="explain">${esc(f.explain)}</div>${avgSrc(f)}</div>
+    ${!nx && !s.fresh.length && !s.dues.length ? `<div class="card" style="background:var(--milk)"><h3>きょうの場面はここまで</h3><p style="margin:6px 0 0">20個すべてに出会いました。復習は、間をあけて出てきます。</p></div>` : ""}
+    <div class="row">${nextBtn}<button class="btn white" data-act="replay">場面をもう一度見る</button><button class="btn white" data-act="home">ホームへ</button></div>`;
+  renderChat();
+  $("#scene").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
+}
+function viewAvgMap(){
+  const s = avgState(), by = {}; s.info.forEach(x => { by[x.f.id] = x; });
+  let open = true;   // まだ出会っていない最初の1個までを開く
+  const body = D.avg.chapters.map((c, ci) => `<div class="card"><div class="qhead"><span class="tag">第${ci + 1}章</span><h2 style="font-size:20px">${esc(c.name)}</h2></div><p class="note" style="margin:0">${esc(c.sub)}</p>
+    ${D.avg.figs.filter(f => f.ch === c.id).map(f => { const x = by[f.id], seen = x.n > 0, can = seen || open; if (!seen) open = false;
+      return `<button class="figrow ${can ? "" : "lock"}" ${can ? `data-fig="${f.id}"` : "disabled"}><span class="nm"><b>${esc(f.label)}</b><span class="note">${seen ? esc(f.memo) : (can ? "ここから始める" : "前の数字を覚えると開く")}</span></span>${seen ? `<span class="val">${esc(f.disp)}</span>${stChip(f)}<span class="pips"><i class="${x.last.ok ? "ok" : "ng"}"></i></span>` : ""}</button>`; }).join("")}</div>`).join("");
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">場面の地図</span></div>
+    ${talk(D.charas[D.avg.chara], "うちの数字を20個、場面つきで並べてあります。覚えた数字は、押すと場面をもう一度見られますよ。")}
+    ${body}
+    <div class="card"><h3>数字の確かめ方</h3><p class="note" style="margin:6px 0 0;color:var(--ink)">${esc(D.avg.about)}</p>
+      ${["ok", "calc", "unv"].map(k => `<p style="margin:8px 0 0"><span class="st ${k}">${esc(D.avg.status[k].short)}</span>　${esc(D.avg.status[k].long)}（${D.avg.figs.filter(f => f.status === k).length}個）</p>`).join("")}
+      <div class="src">出典：<a href="${esc(D.sources.gaikyo.url)}" target="_blank" rel="noopener">${esc(D.sources.gaikyo.name)}</a></div></div>`;
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 早押しテスト ---------- */
+function startQuick(){
+  const s = avgState(); if (s.learned.length < 4) return viewHome();
+  cur = {kind:"quick", list: shuffle(s.learned.length).map(i => s.learned[i].f), i: 0, res: []};
+  quickShow();
+}
+function quickShow(){
+  const f = cur.list[cur.i], letters = "ABCDE";
+  cur.q = f; cur.fig = f; cur.order = shuffle(f.options.length); cur.done = false; cur.started = Date.now();
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">やめる</button><span class="pill">早押し ${cur.i + 1}/${cur.list.length}</span></div>
+    <div class="card"><div class="qhead"><span class="tag">${esc(D.avg.chapters.find(c => c.id === f.ch).name)}</span><h2 style="font-size:20px">${esc(f.label)}</h2></div>
+      <div class="scene"><div id="scene"></div></div>
+      <div class="q" style="margin-top:12px">${esc(f.question)}</div>
+      <div class="opts g2">${cur.order.map((i, n) => `<button class="opt" data-kopt="${i}"><span class="k">${letters[n]}</span><span>${esc(f.options[i])}</span></button>`).join("")}</div></div>`;
+  sceneMount($("#scene"), f.scene); after2(() => sceneStep($("#scene"), f.scene, -1));
+  window.scrollTo(0, 0);
+}
+function answerQuick(i){
+  if (!cur || cur.done) return; cur.done = true;
+  const f = cur.fig, ok = i === f.answer, ms = Date.now() - cur.started, sec = Math.round(ms / 1000), mine = cur;
+  document.querySelectorAll(".opt").forEach(b => { const n = Number(b.dataset.kopt); b.disabled = true; if (n === f.answer) b.classList.add("right"); else if (n === i) b.classList.add("wrong"); else b.classList.add("dim"); });
+  sceneStep($("#scene"), f.scene, f.scene.steps.length - 1);
+  record({id:f.id, lv:0, type:"choice", kind:"scene", tag:"早押し", industry:D.avg.name, ok, sec, answer:f.options[i], xp: ok ? (sec <= FAST_SEC ? 3 : 2) : 0});
+  mine.res.push({f, ok, sec});
+  setTimeout(() => { if (cur !== mine) return; mine.i++; if (mine.i < mine.list.length) quickShow(); else quickEnd(); }, ok ? 900 : 1900);
+}
+function quickEnd(){
+  const r = cur.res, okN = r.filter(x => x.ok).length, fastN = r.filter(x => x.ok && x.sec <= FAST_SEC).length, slow = r.filter(x => !x.ok || x.sec > FAST_SEC);
+  if (fastN === r.length) confetti();
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">早押しの結果</span></div>
+    ${talk(D.charas[D.avg.chara], fastN === r.length ? "いやあ、お見事。全部、見た瞬間に出てきましたな。うちの数字は、もうあなたのものですわ。" : "おつかれさまでした。すぐ出てこなかった数字は、場面をもう一度見ておくと残りやすいですよ。")}
+    <div class="stats"><div class="stat"><b>${okN}<small style="font-size:15px">/${r.length}</small></b><span>正解</span></div><div class="stat"><b>${fastN}<small style="font-size:15px">/${r.length}</small></b><span>${FAST_SEC}秒以内に正解</span></div><div class="stat"><b>${r.length ? (r.reduce((s, x) => s + x.sec, 0) / r.length).toFixed(1) : "—"}</b><span>平均の秒数</span></div></div>
+    ${slow.length ? `<div class="card"><h3>もう一度見ておく数字</h3>${slow.map(x => `<button class="figrow" data-fig="${x.f.id}"><span class="nm"><b>${esc(x.f.label)}</b><span class="note">${esc(x.f.memo)}</span></span><span class="val">${esc(x.f.disp)}</span><span class="note">${x.ok ? x.sec + "秒" : "まちがい"}</span></button>`).join("")}</div>` : ""}
+    <div class="row"><button class="btn" data-act="quick">もう一度</button><button class="btn white" data-act="home">ホームへ</button></div>`;
+  cur = null;
+  window.scrollTo(0, 0);
+}
+// ホームに置く、ふつう商事のカード
+function avgCard(){
+  const s = avgState(), total = D.avg.figs.length, ch = D.charas[D.avg.chara], nx = nextScene();
+  const newLeft = Math.min(s.fresh.length, Math.max(0, NEW_PER_DAY - s.newToday));
+  const bits = [];
+  if (s.dues.length) bits.push("復習 " + s.dues.length + "個");
+  if (moreDay === today() && s.fresh.length) bits.push("新しい数字のつづき"); else if (newLeft) bits.push("新しい数字 " + newLeft + "個");
+  const main = nx
+    ? `<button class="btn" data-act="scene">${s.learned.length ? "きょうの場面をはじめる" : "ふつう商事の数字を覚える"}<small>${bits.join("・")}</small></button>`
+    : (s.fresh.length ? `<button class="btn white" data-act="more">先に進む<small>きょうの分は完了。新しい数字をもう1個</small></button>` : `<button class="btn white" data-act="avgmap">20個すべてに出会いました<small>復習は、間をあけて出てきます</small></button>`);
+  return `<div class="card avgcard"><div class="qhead">${avatar(ch, 56)}<div style="flex:1;min-width:0"><h2 style="font-size:21px">${esc(D.avg.name)}の数字</h2><span class="note" style="color:var(--ink)">${esc(D.avg.sub)}</span></div></div>
+    <div class="xp" role="img" aria-label="覚えた数字 ${s.learned.length}／${total}"><i style="width:${(s.learned.length / total * 100).toFixed(0)}%"></i></div>
+    <div class="note" style="font-weight:700;color:var(--ink)">出会った数字 ${s.learned.length}/${total}　見た瞬間に言える（早押し${FAST_SEC}秒以内） ${s.fast}/${total}</div>
+    ${main}
+    <div class="row" style="margin-top:12px"><button class="btn white" data-act="avgmap">場面の地図</button>${s.learned.length >= 4 ? `<button class="btn white" data-act="quick">早押しテスト</button>` : ""}</div></div>`;
+}
+// 本編：決算書の前に、その会社を場面の絵で見せる
+function mainScene(q){
+  const p = q.pl, A = q.bs.assets.reduce((s, x) => s + x.v, 0);
+  const cost = Math.max(0, Math.min(100, Math.round(p.cogs / p.sales * 100))), sga0 = Math.round(p.sga / p.sales * 100), sga = Math.max(0, Math.min(100 - cost, sga0)), rest = 100 - cost - sga;
+  const opv = (p.sales - p.cogs - p.sga) / p.sales * 100;
+  const eqv = q.bs.claims.filter(x => x.c === "eq").reduce((s, x) => s + x.v, 0) / A * 100, dbv = q.bs.claims.filter(x => /借入|社債/.test(x.k)).reduce((s, x) => s + x.v, 0) / A * 100;
+  const eq = Math.max(0, Math.min(100, Math.round(eqv))), db = Math.max(0, Math.min(100 - eq, Math.round(dbv)));
+  const a = D.all;
+  return `<div class="card"><h3>場面で見る</h3>
+    <div class="duo" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px">
+      <div><h4>100円玉の旅</h4><div id="ms1">${gridHTML("coin", "sm")}</div></div>
+      <div><h4>会社の床100マス</h4><div id="ms2">${gridHTML("tile", "sm")}</div></div></div>
+    <p class="note" style="margin:10px 0 0;color:var(--ink);font-weight:700">この会社：100円売って原価${cost}円、販管費${sga0}円、${opv >= 0 ? "残り" + opv.toFixed(1) + "円" : "赤字" + (-opv).toFixed(1) + "円"}。床は自己資本${eqv.toFixed(0)}マス、借入${dbv.toFixed(0)}マス。</p>
+    <p class="note" style="margin:4px 0 0">${esc(D.avg.name)}：原価${(100 - a.gross).toFixed(0)}円、販管費${a.sga.toFixed(0)}円、残り${a.op.toFixed(1)}円。床は自己資本${a.equity.toFixed(0)}マス、借入${a.debt.toFixed(0)}マス。</p></div>
+    <span id="msdata" hidden data-p1='${JSON.stringify([{n:cost,c:"coin",s:"out"},{n:sga,c:"sga",s:"out"},{n:rest,c:"profit",s:"keep"}])}' data-p2='${JSON.stringify([{n:eq,c:"own"},{n:db,c:"debt"},{n:100 - eq - db,c:"other"}])}'></span>`;
+}
+function mainScenePaint(){
+  const m = $("#msdata"); if (!m) return;
+  after2(() => { gridSet($("#ms1 .g100"), JSON.parse(m.dataset.p1)); gridSet($("#ms2 .g100"), JSON.parse(m.dataset.p2)); });
+}
+
 /* ---------- 画面：ホーム ---------- */
 function viewHome(){
   cur = null;
@@ -284,15 +584,16 @@ function viewHome(){
       <div class="xp" role="img" aria-label="次のレベルまで${100 - sx.into}"><i style="width:${sx.into}%"></i></div><div class="note" style="font-weight:700;color:var(--ink)">次のレベルまで あと${100 - sx.into}</div></div>${nd ? avatar(D.charas[nd.st.chara], 96) : ""}</div>
     <div class="stats"><div class="stat"><b>${sx.streak}</b><span>日連続</span></div><div class="stat"><b>${sx.rate === null ? "—" : sx.rate + "<small style='font-size:15px'>%</small>"}</b><span>正答率</span></div><div class="stat"><b>${cleared}<small style="font-size:15px">/${D.stages.length}</small></b><span>制覇した業種</span></div></div>
     <div class="week" aria-label="直近7日">${week}</div>
+    ${avgCard()}
     <div class="two">
-      ${nd ? `<button class="btn" data-act="quest">相場クエストに挑む<small>${esc(nd.st.name)}の${esc(D.charas[nd.st.chara].name)}社長が待っている</small></button>` : `<button class="btn" data-act="map">相場クエストは全制覇！<small>地図から解き直せます</small></button>`}
+      ${nd ? `<button class="btn purple" data-act="quest">相場クエストに挑む<small>${esc(nd.st.name)}の${esc(D.charas[nd.st.chara].name)}社長が待っている</small></button>` : `<button class="btn purple" data-act="map">相場クエストは全制覇！<small>地図から解き直せます</small></button>`}
       ${nm ? `<button class="btn blue" data-act="main">決算書を読みとく<small>本編 ${mainDone}/${D.questions.length}問</small></button>` : `<button class="btn blue" data-act="mainlist">決算書を読みとく<small>本編は全問クリア。解き直す</small></button>`}
     </div>
     <div class="row"><button class="btn white" data-act="map">業種の地図</button><button class="btn white" data-act="scrolls">相場の巻物</button>${S.answers.length ? `<button class="btn white" data-act="history">記録</button>` : ""}</div>
     ${S.gasUrl ? "" : `<p class="note" style="margin-top:18px;color:var(--ink)">記録先が未設定です。成績はこの端末にだけ残ります。設定から登録できます。</p>`}
     ${S.queue.length ? `<p class="note" style="color:var(--ink)">未送信の記録が${S.queue.length}件あります。次に解いたときに再送します。</p>` : ""}
     ${S.gasUrl && S.answers.some(a => !a.sy) ? `<p class="note" style="color:var(--ink)">ほかの端末へまだ送れていない成績が${S.answers.filter(a => !a.sy).length}件あります。通信できるときに自動で送ります。</p>` : ""}
-    <p class="note" style="margin-top:18px;color:var(--ink)">${APP_VERSION}　相場クエスト${D.drill.length}問　本編${D.questions.length}問</p>`;
+    <p class="note" style="margin-top:18px;color:var(--ink)">${APP_VERSION}　${esc(D.avg.name)}の数字${D.avg.figs.length}個　相場クエスト${D.drill.length}問　本編${D.questions.length}問</p>`;
 }
 
 /* ---------- 画面：地図 ---------- */
@@ -351,12 +652,24 @@ function startDrill(q){
     ${talk(ch, q.line)}
     <div class="card">
       <div class="qhead"><span class="tag">${esc({guess:"相場当て",judge:"高い？低い？",spot:"異常値さがし"}[q.type])}</span><span class="note">${esc(D.metrics[q.metric] && q.type !== "spot" ? D.metrics[q.metric].label + "＝" + D.metrics[q.metric].calc : st.name + "の会社の数字")}</span></div>
-      ${q.type === "spot" ? `<div class="tiles">${q.vals.map(x => `<div class="tile" data-tile="${x.k}"><span>${esc(D.metrics[x.k].label)}</span><b>${mfmt(x.k, x.v)}</b><em></em></div>`).join("")}</div>` : ""}
+      ${q.type === "spot" ? `<div class="tiles">${q.vals.map(x => `<div class="tile" data-tile="${x.k}"><span>${esc(D.metrics[x.k].label)}</span><b>${mfmt(x.k, x.v)}</b>${miniHTML(x.k, x.v)}<em></em></div>`).join("")}</div>` : ""}
+      <div class="scene" id="dscene" hidden></div>
       <div class="q">${esc(q.question)}</div>
       <div class="opts ${q.options.length === 4 ? "g2" : ""}">${q.options.map((o, i) => `<button class="opt" data-opt="${i}"><span class="k">${letters[i]}</span><span>${esc(o)}</span></button>`).join("")}</div>
     </div><div id="result"></div><div id="chat"></div>`;
+  drillScene(false); miniPaint();
   renderChat();
   window.scrollTo(0, 0);
+}
+// 相場クエストの絵：ふつう商事（全産業の平均）と、この業種・この会社をくらべる
+function drillScene(after){
+  const q = cur.q, st = cur.st, k = q.metric, el = $("#dscene"); if (!el) return;
+  if (q.type === "spot" && !after) { el.hidden = true; return; }
+  const items = [];
+  if (k in D.all) items.push({l: D.avg.name, v: D.all[k], c: "#b9bde0"});
+  if (q.type === "guess") items.push({l: st.name, v: after ? q.bench : null, c: "var(--green)"});
+  else { items.push({l: "この会社", v: q.val, c: "var(--red)"}); if (after) items.push({l: st.name + "の相場", v: q.bench, c: "var(--green)"}); }
+  el.hidden = false; cmpShow(el, k, items);
 }
 function answerDrill(i){
   if (cur.done) return; cur.done = true; cur.picked = cur.q.options[i];
@@ -364,6 +677,7 @@ function answerDrill(i){
   const sx0 = stats(), firstTime = !sx0.last[q.id];
   document.querySelectorAll(".opt").forEach(b => { const n = Number(b.dataset.opt); b.disabled = true; if (n === q.answer) b.classList.add("right"); else if (n === i) b.classList.add("wrong"); else b.classList.add("dim"); });
   if (q.type === "spot") q.vals.forEach(x => { const t = document.querySelector(`[data-tile="${x.k}"]`); t.querySelector("em").textContent = "相場 " + mfmt(x.k, st.bench[x.k]); if (x.k === q.metric) t.classList.add("abn"); });
+  drillScene(true);
   const combo = ok ? sx0.combo + 1 : 0;
   const xp = ok ? (firstTime ? 10 : 2) + (firstTime && combo >= 3 ? 5 : 0) : (firstTime ? 2 : 0);
   record({id:q.id, lv:0, type:"choice", kind:"drill", tag:{guess:"相場当て",judge:"高い低い",spot:"異常値"}[q.type], industry:st.name, ok, sec, answer:q.options[i], xp});
@@ -445,10 +759,12 @@ function startMain(q){
     : q.fields.map((f, i) => `<label class="f" for="f${i}">${esc(f)}</label><textarea id="f${i}" autocomplete="off"></textarea>`).join("") + `<div style="margin-top:16px"><button class="btn" data-act="grade">${S.gasUrl ? "採点してもらう" : "模範解答を見る"}</button></div><p id="gmsg" class="note" style="margin-top:10px"></p>`;
   $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">やめる</button><span class="pill">本編 ${esc(q.id)}</span></div>
     <div id="talk">${talk(ch, q.story, q.hideChara)}</div>
+    ${mainScene(q)}
     <div class="card"><div class="qhead"><span class="tag">${esc(q.tag)}</span><h2 style="font-size:20px">${esc(q.title)}</h2></div>
       ${two ? `<div class="periods" role="group" aria-label="図に表示する期"><button data-period="p" aria-pressed="false">前期</button><button data-period="v" aria-pressed="true">当期</button></div>` : ""}
       <div class="figwrap"><div id="fig">${figure(q, "v")}</div><div>${tables(q)}</div></div></div>
     <div class="card"><div class="q">${esc(q.question)}</div><div id="body">${body}</div></div><div id="result"></div><div id="chat"></div>`;
+  mainScenePaint();
   renderChat();
   window.scrollTo(0, 0);
 }
@@ -515,6 +831,16 @@ function chatCtx(){
   const q = cur.q, after = cur.done, c = {"段階": after ? "回答後" : "回答前"};
   const benchText = st => Object.keys(st.bench).map(k => D.metrics[k].label + " " + mfmt(k, st.bench[k])).join("、");
   const allText = () => Object.keys(D.all).map(k => D.metrics[k].label + " " + mfmt(k, D.all[k])).join("、");
+  if (cur.kind === "scene") {
+    const f = cur.fig;
+    c["種類"] = D.avg.name + "（平均的な中小企業の数字を、場面の絵で覚える）"; c["指標"] = f.label; c["社長の言葉"] = f.line; c["問題"] = f.question; c["選択肢"] = f.options;
+    if (after) {
+      c["正解"] = f.options[f.answer]; c["受講者の回答"] = cur.picked; c["値"] = f.disp; c["覚える一言"] = f.memo; c["解説"] = f.explain;
+      c["場面の説明"] = f.scene.steps.map(x => x.cap); c["数字の確認状況"] = D.avg.status[f.status].long;
+      c["全産業の相場"] = allText(); c["相場の出典"] = D.avg.about;
+    }
+    return c;
+  }
   if (cur.kind === "drill") {
     const st = cur.st, m = D.metrics[q.metric];
     c["種類"] = "相場クエスト（" + {guess:"相場当て",judge:"高い？低い？",spot:"異常値さがし"}[q.type] + "）";
@@ -545,12 +871,12 @@ function chatCtx(){
   return c;
 }
 function renderChat(){
-  const el = $("#chat"); if (!el || !cur) return;
+  const el = $("#chat"); if (!el || !cur || cur.kind === "quick") return;
   const after = cur.done, box = $("#askbox"), draft = box ? box.value : "";
   if (!after && !cur.chatOpen) { el.innerHTML = `<button class="hint" data-act="openchat">Claudeにヒントを聞く</button>`; return; }
   if (!S.gasUrl) { el.innerHTML = `<div class="card chat"><h3>Claudeに聞く</h3><p class="note" style="margin:6px 0 0">設定で記録先を登録すると、ここでClaudeに質問できます。</p></div>`; return; }
   const sugg = after
-    ? (cur.kind === "drill" ? ["なぜこの相場になるの？", "実務ではこの数字をどう使う？", "社長にまず何を聞く？"] : ["どの順番で数字を見ればよかった？", "社長にまず何を聞く？", "打ち手を1つ挙げるなら？"])
+    ? (cur.kind === "scene" ? ["なぜこのくらいの数字になるの？", "実務ではこの数字をどう使う？", "ほかの数字とどうつながる？"] : cur.kind === "drill" ? ["なぜこの相場になるの？", "実務ではこの数字をどう使う？", "社長にまず何を聞く？"] : ["どの順番で数字を見ればよかった？", "社長にまず何を聞く？", "打ち手を1つ挙げるなら？"])
     : ["ヒントをください", "どこから見ればいい？"];
   const msgs = cur.chat.map(m => `<div class="who" style="${m.role === "user" ? "text-align:right" : ""}">${m.role === "user" ? "あなた" : "Claude"}</div><div class="msg ${m.role}">${esc(m.content)}</div>`).join("");
   el.innerHTML = `<div class="card chat"><div class="qhead"><h3>Claudeに聞く</h3><span class="note">${after ? "この問題について何でも質問できます" : "答えは言わずにヒントを出します"}</span></div>
@@ -613,7 +939,7 @@ function cleanAnswer(o){
   if (!o || typeof o !== "object") return null;
   const id = String(o.id || ""), at = String(o.at || ""), date = String(o.date || "");
   if (!id || !/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(at) || !/^\d{4}-\d\d-\d\d$/.test(date)) return null;
-  const a = {id, lv: Number(o.lv) || 0, type: o.type === "essay" ? "essay" : "choice", kind: o.kind === "drill" ? "drill" : "main",
+  const a = {id, lv: Number(o.lv) || 0, type: o.type === "essay" ? "essay" : "choice", kind: o.kind === "drill" || o.kind === "scene" ? o.kind : "main",
     tag: String(o.tag || ""), industry: String(o.industry || ""), sec: Number(o.sec) || 0, date, at, sy: 1};
   if (a.type === "choice") a.ok = !!o.ok; else a.score = Math.max(0, Math.min(100, Math.round(Number(o.score) || 0)));
   if (o.self) a.self = true;
@@ -674,7 +1000,7 @@ async function saveCfg(){
   catch(e) { $("#cfgmsg").innerHTML = `<span class="err">つながりません：${esc(e.message)}。URLとデプロイの公開範囲を確かめてください。</span>`; }
 }
 function viewHistory(){
-  const title = id => { const m = D.questions.find(x => x.id === id); if (m) return m.title; const d = D.drill.find(x => x.id === id); if (d) return D.stages.find(s => s.id === d.stage).name + "：" + D.metrics[d.metric].label; return id; };
+  const title = id => { const f = D.avg.figs.find(x => x.id === id); if (f) return D.avg.name + "：" + f.label; const m = D.questions.find(x => x.id === id); if (m) return m.title; const d = D.drill.find(x => x.id === id); if (d) return D.stages.find(s => s.id === d.stage).name + "：" + D.metrics[d.metric].label; return id; };
   const rows = S.answers.slice().reverse().slice(0, 200).map(a => `<tr><td>${esc(a.date.slice(5).replace("-", "/"))}</td><td>${esc(title(a.id))}<br><span class="note">${esc(a.tag || "")}</span></td><td>${esc(a.type === "choice" ? (a.ok ? "正解" : "不正解") : (a.score + "点" + (a.self ? "（自己採点）" : "")))}</td></tr>`).join("");
   $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">記録</span></div><div class="card"><table class="hist">${rows}</table></div>`;
   window.scrollTo(0, 0);
@@ -686,6 +1012,9 @@ document.addEventListener("click", e => {
   const d = t.dataset;
   if (d.opt !== undefined) return answerDrill(Number(d.opt));
   if (d.mopt !== undefined) return answerMain(Number(d.mopt));
+  if (d.sopt !== undefined) return answerScene(Number(d.sopt));
+  if (d.kopt !== undefined) return answerQuick(Number(d.kopt));
+  if (d.fig) { const f = D.avg.figs.find(x => x.id === d.fig); return startScene(f, false, S.answers.some(a => a.id === f.id)); }
   if (d.stage) return viewStage(d.stage);
   if (d.drill) return startDrill(D.drill.find(q => q.id === d.drill));
   if (d.main) return startMain(D.questions.find(q => q.id === d.main));
@@ -697,6 +1026,14 @@ document.addEventListener("click", e => {
     case "openchat": cur.chatOpen = true; renderChat(); { const b = $("#askbox"); if (b) b.focus(); } return;
     case "ask": return sendChat($("#askbox").value);
     case "home": return viewHome();
+    case "scene": { const n = nextScene(); return n ? startScene(n.fig, n.review) : viewHome(); }
+    case "more": { moreDay = today(); const n = nextScene(); return n ? startScene(n.fig, n.review) : viewHome(); }
+    case "snext": return lessonMove(1);
+    case "sprev": return lessonMove(-1);
+    case "squiz": return renderQuiz();
+    case "replay": return startScene(cur.fig, false, true);
+    case "avgmap": return viewAvgMap();
+    case "quick": return startQuick();
     case "map": return viewMap();
     case "scrolls": return viewScrolls();
     case "quest": { const n = nextDrill(stats()); return n ? startDrill(n.q) : viewMap(); }
