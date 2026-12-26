@@ -160,7 +160,7 @@ table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);f
 .scene .snote{font-size:12.5px;font-weight:700;color:var(--mute);text-align:center;margin-top:8px}
 .g100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:330px;margin:0 auto}
 .g100 i{display:block;aspect-ratio:1;border:2.5px solid var(--line);border-radius:50%;background:#fff;transition:transform .45s,opacity .45s,background-color .35s}
-.g100.tile i{border-radius:5px}
+.g100.sq i{border-radius:5px}
 .g100 i.out{opacity:.16;transform:scale(.55)}
 .g100 i.keep{animation:beat 1.2s ease-in-out infinite}
 @keyframes beat{50%{transform:scale(1.16)}}
@@ -191,6 +191,7 @@ table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);f
 .ppl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:330px;margin:0 auto}
 .ppl svg{width:100%;height:auto;display:block;opacity:0;transform:translateY(8px) scale(.6);transition:opacity .35s,transform .35s}
 .ppl svg.on{opacity:1;transform:none}
+.qm{text-align:center;font-size:40px;font-weight:800;line-height:1.2;color:var(--mute);padding:10px 0}
 .duo{display:grid;gap:12px;align-items:start}
 .duo h4{margin:0 0 6px;font-size:14px;text-align:center;line-height:1.3}
 .duo .v{text-align:center;font-weight:800;font-size:19px;margin-top:6px}
@@ -326,7 +327,7 @@ const SC = {coin:"#ffc93c", cost:"#8f93b8", sga:"#3aa0ff", pay:"#ff5d73", dep:"#
   own:"#2fbf71", debt:"#ff5d73", other:"#c9c9d6", cur:"#9fd3ff", fix:"#2b6fd6", gain:"#ffc93c", ar:"#3aa0ff", inv:"#ff9f1c", ap:"#a66bff", gap:"#ff5d73"};
 const PERSON = `<svg viewBox="0 0 40 52" aria-hidden="true"><circle cx="20" cy="13" r="10" fill="#f4d0aa" stroke="#1b1b3a" stroke-width="3"/><path d="M4 50c0-16 7-23 16-23s16 7 16 23z" fill="#3aa0ff" stroke="#1b1b3a" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const after2 = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
-function gridHTML(shape, size){ return `<div class="g100 ${shape === "tile" ? "tile" : ""} ${size || ""}">${"<i></i>".repeat(100)}</div>`; }
+function gridHTML(shape, size){ return `<div class="g100 ${shape === "tile" ? "sq" : ""} ${size || ""}">${"<i></i>".repeat(100)}</div>`; }
 function gridSet(root, parts){
   if (!root) return;
   const cells = root.querySelectorAll("i"); let n = 0;
@@ -359,16 +360,16 @@ function sceneMount(el, sc){
     el.innerHTML = `<div class="tl">${sc.tracks.map((t, i) => `<div class="trk" data-trk="${i}" style="visibility:hidden"><span>${esc(t.l)}</span><span class="lane">${t.segs.map(s => `<i class="seg" data-w="${((s.to - s.from) / sc.span * 100).toFixed(2)}" style="left:${(s.from / sc.span * 100).toFixed(2)}%;background:${SC[s.c] || s.c}">${esc(s.l || "")}</i>`).join("")}</span></div>`).join("")}<div class="ticks"><span></span><div>${ticks.join("")}</div></div></div>`;
   }
   else if (sc.t === "bars") el.innerHTML = `<div class="hb">${sc.rows.map((r, i) => `<div class="row2" data-row="${i}" style="visibility:hidden"><span>${esc(r.l)}</span><span class="lane"><i style="background:${SC[r.c] || r.c}"></i><em>${esc(r.text)}</em></span></div>`).join("")}</div>`;
-  else if (sc.t === "people") el.innerHTML = `<div class="ppl">${PERSON.repeat(sc.n)}</div>`;
+  else if (sc.t === "people") el.innerHTML = `<div class="qm" hidden>？人</div><div class="ppl">${PERSON.repeat(sc.n)}</div>`;
 }
 // i = -1 は、答えが見えない出題前の状態
 function sceneStep(el, sc, i){
   if (!el) return;
   const st = sc.steps[Math.max(0, i)], blank = i < 0;
   if (sc.t === "grid") { gridSet(el.querySelector(".g100"), st.parts); el.querySelector(".lg").innerHTML = legendHTML(st.parts); }
-  else if (sc.t === "cal") el.querySelectorAll(".trk").forEach((t, n) => { const on = !blank && (st.show || []).includes(n); t.style.visibility = on ? "visible" : "hidden"; t.querySelectorAll(".seg").forEach(s => { s.style.width = on ? s.dataset.w + "%" : "0"; }); });
-  else if (sc.t === "bars") el.querySelectorAll(".row2").forEach((r, n) => { const on = !blank && n < st.show; r.style.visibility = on ? "visible" : "hidden"; r.querySelector("i").style.width = on ? Math.min(100, sc.rows[n].v / sc.max * 100).toFixed(1) + "%" : "0"; });
-  else if (sc.t === "people") el.querySelectorAll("svg").forEach((p, n) => { p.style.transitionDelay = n * 60 + "ms"; p.classList.toggle("on", !blank && n < st.n); });
+  else if (sc.t === "cal") el.querySelectorAll(".trk").forEach((t, n) => { const on = !blank && (st.show || []).includes(n); t.style.visibility = on || (blank && n === 0) ? "visible" : "hidden"; t.querySelectorAll(".seg").forEach(s => { s.style.width = on ? s.dataset.w + "%" : "0"; }); });
+  else if (sc.t === "bars") el.querySelectorAll(".row2").forEach((r, n) => { const on = !blank && n < st.show; r.style.visibility = on || blank ? "visible" : "hidden"; r.querySelector("i").style.width = on ? Math.min(100, sc.rows[n].v / sc.max * 100).toFixed(1) + "%" : "0"; r.querySelector("em").textContent = blank ? "？" : sc.rows[n].text; });
+  else if (sc.t === "people") { el.querySelector(".qm").hidden = !blank; el.querySelectorAll("svg").forEach((p, n) => { p.style.transitionDelay = n * 60 + "ms"; p.classList.toggle("on", !blank && n < st.n); }); }
 }
 // 指標の値を、種類に合った絵でくらべる。items: [{l:名前, v:値またはnull（？で隠す）, c:色}]
 function metricKind(k){ const u = D.metrics[k].unit; return u === "%" ? "pct" : u === "か月" ? "mon" : "turn"; }
@@ -469,6 +470,7 @@ function answerScene(i){
   const xp = ok ? (firstTime ? 10 : 4) + (combo >= 3 ? 2 : 0) : (firstTime ? 2 : 1);
   record({id:f.id, lv:0, type:"choice", kind:"scene", tag: cur.review ? "復習" : "場面", industry:D.avg.name, ok, sec, answer:f.options[i], xp});
   sceneStep($("#scene"), f.scene, f.scene.steps.length - 1);
+  if ($("#lesson")) $("#lesson").innerHTML = `<div class="cap" style="min-height:0">${esc(f.scene.steps[f.scene.steps.length - 1].cap)}</div>`;
   const sx = stats(), nx = nextScene(), s = avgState();
   if (ok) confetti();
   const nextBtn = nx ? `<button class="btn" data-act="scene">${nx.review ? "次の復習へ" : "次の場面へ"}</button>`
@@ -561,8 +563,9 @@ function mainScene(q){
       <div><h4>100円玉の旅</h4><div id="ms1">${gridHTML("coin", "sm")}</div></div>
       <div><h4>会社の床100マス</h4><div id="ms2">${gridHTML("tile", "sm")}</div></div></div>
     <p class="note" style="margin:10px 0 0;color:var(--ink);font-weight:700">この会社：100円売って原価${cost}円、販管費${sga0}円、${opv >= 0 ? "残り" + opv.toFixed(1) + "円" : "赤字" + (-opv).toFixed(1) + "円"}。床は自己資本${eqv.toFixed(0)}マス、借入${dbv.toFixed(0)}マス。</p>
-    <p class="note" style="margin:4px 0 0">${esc(D.avg.name)}：原価${(100 - a.gross).toFixed(0)}円、販管費${a.sga.toFixed(0)}円、残り${a.op.toFixed(1)}円。床は自己資本${a.equity.toFixed(0)}マス、借入${a.debt.toFixed(0)}マス。</p></div>
-    <span id="msdata" hidden data-p1='${JSON.stringify([{n:cost,c:"coin",s:"out"},{n:sga,c:"sga",s:"out"},{n:rest,c:"profit",s:"keep"}])}' data-p2='${JSON.stringify([{n:eq,c:"own"},{n:db,c:"debt"},{n:100 - eq - db,c:"other"}])}'></span>`;
+    <p class="note" style="margin:4px 0 0">${esc(D.avg.name)}：原価${(100 - a.gross).toFixed(0)}円、販管費${a.sga.toFixed(0)}円、残り${a.op.toFixed(1)}円。床は自己資本${a.equity.toFixed(0)}マス、借入${a.debt.toFixed(0)}マス。</p>
+    <div class="legend" style="justify-content:flex-start;font-size:12.5px"><span><b style="background:${SC.cost}"></b>原価</span><span><b style="background:${SC.sga}"></b>販管費</span><span><b style="background:${SC.profit}"></b>残り・自己資本</span><span><b style="background:${SC.debt}"></b>借入</span></div>
+    <span id="msdata" hidden data-p1='${JSON.stringify([{n:cost,c:"cost"},{n:sga,c:"sga"},{n:rest,c:"profit",s:"keep"}])}' data-p2='${JSON.stringify([{n:eq,c:"own"},{n:db,c:"debt"},{n:100 - eq - db,c:"other"}])}'></span></div>`;
 }
 function mainScenePaint(){
   const m = $("#msdata"); if (!m) return;
@@ -662,11 +665,11 @@ function startDrill(q){
   window.scrollTo(0, 0);
 }
 // 相場クエストの絵：ふつう商事（全産業の平均）と、この業種・この会社をくらべる
-function drillScene(after){
-  const q = cur.q, st = cur.st, k = q.metric, el = $("#dscene"); if (!el) return;
+function drillScene(after, target){
+  const q = cur.q, st = cur.st, k = q.metric, el = target || $("#dscene"); if (!el) return;
   if (q.type === "spot" && !after) { el.hidden = true; return; }
   const items = [];
-  if (k in D.all) items.push({l: D.avg.name, v: D.all[k], c: "#b9bde0"});
+  if (k in D.all) items.push({l: D.avg.name, v: D.all[k], c: "#8f93b8"});
   if (q.type === "guess") items.push({l: st.name, v: after ? q.bench : null, c: "var(--green)"});
   else { items.push({l: "この会社", v: q.val, c: "var(--red)"}); if (after) items.push({l: st.name + "の相場", v: q.bench, c: "var(--green)"}); }
   el.hidden = false; cmpShow(el, k, items);
@@ -689,9 +692,10 @@ function answerDrill(i){
   const nextQ = ss.next;
   if (ok) confetti();
   $("#result").innerHTML = `<div class="verdict"><div class="badge ${ok ? "" : "ng"}">${ok ? "正解" : "おしい"}</div><div><h2>${ok ? (combo >= 3 ? combo + "連続正解！" : "お見事！") : "相場はこちら"}</h2><div class="gain">経験値 +${xp}${sx.lv > sx0.lv ? "　レベルアップ！ Lv" + sx.lv + " " + esc(sx.rank) : ""}</div></div></div>
-    <div class="card"><h3>${esc(D.metrics[k].label)}（${esc(D.metrics[k].mean)}）</h3>${gauge(k, rows)}<div class="explain">${esc(q.explain)}</div>${srcLine(st)}</div>
+    <div class="card"><h3>${esc(D.metrics[k].label)}（${esc(D.metrics[k].mean)}）</h3><div class="scene" id="rscene"></div><div class="explain" style="margin-top:10px">${esc(q.explain)}</div>${srcLine(st)}</div>
     ${ss.cleared && firstTime ? `<div class="card" style="background:var(--milk)"><h3>${esc(st.name)}の相場の巻物を手に入れた！</h3><p style="margin:6px 0 0">この業種の相場の一覧を、いつでも見返せます。${ss.perfect ? "4問すべて正解で「制覇」です。" : ""}</p></div>` : ""}
     <div class="row">${nextQ ? `<button class="btn" data-drill="${nextQ.id}">次の問題へ</button>` : `<button class="btn green" data-scroll="${st.id}">相場の巻物を見る</button>`}<button class="btn white" data-act="home">ホームへ</button></div>`;
+  drillScene(true, $("#rscene"));
   renderChat();
   $("#result").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
 }
