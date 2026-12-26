@@ -181,7 +181,7 @@ table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);f
 .tl .seg{position:absolute;top:0;bottom:0;width:0;transition:width .9s ease-out;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;border-right:2.5px solid var(--line)}
 .tl .ticks{font-size:11.5px;color:var(--mute)}
 .tl .ticks div{position:relative;height:18px}
-.tl .ticks em{position:absolute;top:0;font-style:normal;transform:translateX(-50%)}
+.tl .ticks em{position:absolute;top:0;font-style:normal;white-space:nowrap;transform:translateX(-50%)}
 .tl .ticks em:first-child{transform:none}
 .tl .ticks em:last-child{transform:translateX(-100%)}
 .hb .row2{margin:10px 0}
@@ -199,9 +199,11 @@ table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);f
 .st.ok{background:#d9f7e6} .st.calc{background:#e3efff} .st.unv{background:#ffe0e5}
 .avgcard{background:var(--milk);margin-bottom:18px}
 .avgcard .btn{margin-top:12px}
-.figrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:14px;padding:9px 12px;box-shadow:0 4px 0 var(--line);margin-top:10px}
+.figrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:4px 10px;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:14px;padding:9px 12px;box-shadow:0 4px 0 var(--line);margin-top:10px}
 .figrow.lock{background:#e7e7ef;box-shadow:none;color:#8a8aa0}
-.figrow .nm{flex:1;min-width:0}
+.figrow .nm{display:contents}
+.figrow .nm b{grid-column:1;grid-row:1;min-width:0}
+.figrow .nm .note{grid-column:1/-1;grid-row:2}
 .figrow .nm b{display:block;font-size:16.5px}
 .figrow .val{font-weight:800;font-size:16px;white-space:nowrap}
 .timer{font-variant-numeric:tabular-nums}
@@ -344,7 +346,7 @@ function gridSet(root, parts){
 }
 function legendHTML(parts){
   const ls = (parts || []).filter(p => p.l);
-  return `<div class="legend">${ls.map(p => `<span><b style="background:${SC[p.c] || p.c}"></b>${esc(p.l)}</span>`).join("")}</div>`;
+  return `<div class="legend">${ls.map(p => `<span><b style="background:${SC[p.c] || p.c}${p.s === "out" ? ";opacity:.35" : ""}"></b>${esc(p.l)}</span>`).join("")}</div>`;
 }
 // 割合（％）を100個の丸・マスに置きかえる。端数は1個を途中まで塗る。
 function pctParts(v, c){
