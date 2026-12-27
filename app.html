@@ -207,14 +207,28 @@ table.scroll thead th,table.scroll thead td{font-size:12.5px;color:var(--mute);f
 .figrow .nm b{display:block;font-size:16.5px}
 .figrow .val{font-weight:800;font-size:16px;white-space:nowrap}
 .timer{font-variant-numeric:tabular-nums}
-@media(prefers-reduced-motion:reduce){.g100 i,.tl .seg,.hb .lane i,.ppl svg{transition:none}.g100 i.keep{animation:none}}
+/* もしも物語（v6） */
+.stcard{background:#e9f6ff;margin-bottom:18px}
+.stcard .btn{margin-top:12px}
+#dirs button{flex:1}
+.panel{border:3px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px;background:#fff}
+.panel h4{margin:0 0 2px;font-size:13.5px;font-weight:800;color:var(--mute)}
+.panel p{margin:0;font-size:16.5px;line-height:1.75}
+.panel.but{background:var(--milk);border-style:dashed}
+.panel.new{animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.cast{margin:8px 0 0;padding-left:1.2em}
+.cast li{margin:4px 0}
+.sqbox{font-size:19px;font-weight:800;line-height:1.6;background:var(--milk);border:3px dashed var(--line);border-radius:14px;padding:12px 14px;margin:4px 0 14px}
+.steps + .btn{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.g100 i,.tl .seg,.hb .lane i,.ppl svg{transition:none}.g100 i.keep,.panel.new{animation:none}}
 </style>
 </head>
 <body>
 <div id="app" aria-live="polite"></div>
 <script>
 "use strict";
-const APP_VERSION = "v5";
+const APP_VERSION = "v6";
 const KEY = "zaimu.v1";
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -574,6 +588,178 @@ function mainScenePaint(){
   after2(() => { gridSet($("#ms1 .g100"), JSON.parse(m.dataset.p1)); gridSet($("#ms2 .g100"), JSON.parse(m.dataset.p2)); });
 }
 
+/* ---------- もしも物語（v6） ---------- */
+// ふつう商事の数字が上がる・下がると、会社で何が起きるかを物語で読む。記録の問題IDは M01〜M20。
+// 物語は、ふつう商事でその数字を覚えると開く。1日1話。
+const STORY_PER_DAY = 1, REVIEW_N = 5;
+let storyMoreDay = "";               // 「もう1話読む」を押した日
+const storyFig = it => D.avg.figs.find(f => f.id === it.fig);
+const storyOther = d => d === "up" ? "down" : "up";
+function storyState(){
+  const by = {}, t = today(), figSeen = new Set(), ids = new Set(D.story.items.map(x => x.id)), figIds = new Set(D.avg.figs.map(f => f.id));
+  S.answers.forEach(a => { if (ids.has(a.id)) (by[a.id] = by[a.id] || []).push(a); else if (figIds.has(a.id)) figSeen.add(a.id); });
+  const info = D.story.items.map(it => { const as = by[it.id] || []; return {it, n: as.length, last: as[as.length - 1], open: figSeen.has(it.fig), firstToday: as.length > 0 && as[0].date === t}; });
+  return {info, read: info.filter(x => x.n), fresh: info.filter(x => !x.n && x.open), locked: info.filter(x => !x.n && !x.open), readToday: info.filter(x => x.firstToday).length};
+}
+function nextStory(){
+  const s = storyState();
+  return s.fresh.length && (storyMoreDay === today() || s.readToday < STORY_PER_DAY) ? s.fresh[0].it : null;
+}
+// ホームに置く、もしも物語のカード
+function storyCard(){
+  const s = storyState(), total = D.story.items.length, nx = nextStory();
+  let main;
+  if (nx) main = `<button class="btn blue" data-act="story">${s.read.length ? "きょうの物語を読む" : "最初の物語を読む"}<small>${esc(nx.label)}（約2分）</small></button>`;
+  else if (s.fresh.length) main = `<button class="btn white" data-act="storymore">もう1話読む<small>きょうの分は完了。次は「${esc(s.fresh[0].it.label)}」</small></button>`;
+  else if (s.locked.length) main = `<p class="note" style="margin:12px 0 0;color:var(--ink);font-weight:700">${s.read.length ? "次の物語" : "最初の物語"}は、${esc(D.avg.name)}で「${esc(storyFig(s.locked[0].it).label)}」を覚えると開きます。</p>`;
+  else main = `<button class="btn white" data-act="storylist">${total}話すべて読みました<small>一覧から読み直せます</small></button>`;
+  return `<div class="card stcard"><div class="qhead"><h2 style="font-size:21px">${esc(D.story.name)}</h2></div><span class="note" style="color:var(--ink)">${esc(D.story.sub)}</span>
+    <div class="xp" role="img" aria-label="読んだ物語 ${s.read.length}／${total}"><i style="width:${(s.read.length / total * 100).toFixed(0)}%"></i></div>
+    <div class="note" style="font-weight:700;color:var(--ink)">読んだ物語 ${s.read.length}/${total}</div>
+    ${main}
+    <div class="row" style="margin-top:12px"><button class="btn white" data-act="storylist">物語の一覧</button>${s.read.length >= 2 ? `<button class="btn white" data-act="streview">おさらい</button>` : ""}</div></div>`;
+}
+// 絵：左（上）がふつう商事、右（下）が「もしも」
+function storyPic(el, it, dir){
+  if (!el) return;
+  const p = it.pic, d = it[dir], col = SC[p.c] || p.c;
+  if (p.t === "pct") el.innerHTML = `<div class="duo" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><h4>${esc(D.avg.name)}</h4>${gridHTML(p.shape, "sm")}<div class="v">${esc(p.baseText)}</div></div><div><h4>もしも</h4>${gridHTML(p.shape, "sm")}<div class="v">${esc(d.toText)}</div></div></div>`;
+  else el.innerHTML = `<div class="hb">${[[D.avg.name, p.base, p.baseText, .5], ["もしも", d.to, d.toText, 1]].map(r => `<div class="row2"><span>${esc(r[0])}</span><span class="lane"><i style="background:${col};opacity:${r[3]}" data-w="${Math.max(2, Math.min(100, r[1] / p.max * 100)).toFixed(1)}"></i><em>${esc(r[2])}</em></span></div>`).join("")}</div>`;
+  const tok = el.dataset.tok = String(Math.random());
+  after2(() => {
+    if (el.dataset.tok !== tok) return;
+    if (p.t === "pct") el.querySelectorAll(".g100").forEach((g, n) => gridSet(g, pctParts(n ? d.to : p.base, p.c)));
+    else el.querySelectorAll(".lane i").forEach(b => { b.style.width = b.dataset.w + "%"; });
+  });
+}
+function startStory(it, replay){
+  const fig = storyFig(it), ch = D.charas[D.avg.chara], no = D.story.items.indexOf(it) + 1, chap = D.avg.chapters.find(c => c.id === fig.ch);
+  cur = {kind:"story", q: it, it, fig, dir:"up", step: 0, seen: {}, quiz: false, done: false, replay: !!replay, started: Date.now(), chat: [], chatOpen: true};
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">やめる</button><span class="pill">${esc(D.story.name)} ${no}/${D.story.items.length}</span></div>
+    ${talk(ch, it.line)}
+    <div class="card"><div class="qhead"><span class="tag">${esc(chap.name)}</span><h2 style="font-size:20px">${esc(it.label)}</h2></div>
+      <p class="note" style="margin:0 0 10px;color:var(--ink);font-weight:700">${esc(D.avg.name)}の${esc(fig.label)}：${esc(fig.disp)}　${stChip(fig)}</p>
+      <div id="sbody"><div class="periods" id="dirs">${["up", "down"].map(d => `<button data-dir="${d}" aria-pressed="false">${esc(it[d].btn)}</button>`).join("")}</div>
+        <div class="scene"><div id="spic"></div><div class="snote">「もしも」の値は、たとえの値です</div></div>
+        <div class="cap" id="shead" style="min-height:0"></div>
+        <div id="panels"></div><div id="snav"></div></div></div>
+    <div id="quiz"></div><div id="result"></div><div id="chat"></div>`;
+  renderStory(true); renderChat();
+  window.scrollTo(0, 0);
+}
+function renderStory(pic, fresh){
+  const it = cur.it, d = it[cur.dir], P = D.story.panels, last = cur.step === P.length - 1, od = storyOther(cur.dir);
+  if (last) cur.seen[cur.dir] = true;
+  document.querySelectorAll("#dirs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dir === cur.dir)));
+  if (pic) storyPic($("#spic"), it, cur.dir);
+  $("#shead").textContent = "もしも、" + it.label + "が" + d.toText + "になったら";
+  $("#panels").innerHTML = P.slice(0, cur.step + 1).map((x, i) => `<div class="panel ${x[0] === "but" ? "but" : ""} ${fresh && i === cur.step ? "new" : ""}"><h4>${esc(x[1])}</h4><p>${esc(d[x[0]])}</p></div>`).join("");
+  // 最後の場面では、次の行き先のボタンを横いっぱいに出す
+  const wide = !last ? "" : !cur.seen[od] ? `<button class="btn green" data-act="stother">「${esc(it[od].btn)}」を読む</button>`
+    : cur.quiz ? "" : `<button class="btn" data-act="stquiz">確かめる</button>`;
+  $("#snav").innerHTML = `<div class="steps"><button class="btn white" data-act="stprev" ${cur.step === 0 ? "disabled" : ""}>もどる</button>${last ? "" : `<button class="btn green" data-act="stnext">つぎへ</button>`}<span class="note" style="font-weight:800">${cur.step + 1}/${P.length}</span></div>${wide}`;
+}
+function storyMove(n){
+  if (!cur || cur.kind !== "story") return;
+  cur.step = Math.max(0, Math.min(D.story.panels.length - 1, cur.step + n));
+  renderStory(false, n > 0);
+  const p = document.querySelector("#panels .panel:last-child");
+  if (p && n > 0) p.scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"nearest"});
+}
+function storyDir(d, scroll){
+  if (!cur || cur.kind !== "story" || (cur.quiz && !cur.done)) return;
+  cur.dir = d; cur.step = cur.seen[d] ? D.story.panels.length - 1 : 0;
+  renderStory(true);
+  if (scroll) $("#dirs").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
+}
+// 最後の1問：数字の動き → 起きやすい場面（この指標の逆向きの場面と、ほかの指標の場面をまぜる）
+function storyQuiz(){
+  if (!cur || cur.kind !== "story" || cur.quiz) return;
+  const it = cur.it, by = {}, qd = Math.random() < .5 ? "up" : "down", letters = "ABCD";
+  D.story.items.forEach(x => { by[x.id] = x; });
+  cur.quiz = true; cur.qd = qd; cur.started = Date.now(); cur.order = shuffle(4);
+  cur.opts = [it[qd].qs, it[storyOther(qd)].qs].concat(it.alt.map(a => { const x = a.split("."); return by[x[0]][x[1]].qs; }));
+  cur.question = it.label + "が" + it[qd].word + "会社で、起きやすい場面はどれ？";
+  $("#sbody").hidden = true;
+  $("#quiz").innerHTML = `<div class="card" style="margin-top:18px"><div class="q">${esc(cur.question)}</div><div class="opts">${cur.order.map((i, n) => `<button class="opt" data-topt="${i}"><span class="k">${letters[n]}</span><span>${esc(cur.opts[i])}</span></button>`).join("")}</div></div>`;
+  renderChat();
+  window.scrollTo(0, 0);
+}
+function answerStory(i){
+  if (!cur || cur.kind !== "story" || !cur.quiz || cur.done) return; cur.done = true; cur.picked = cur.opts[i];
+  const it = cur.it, ok = i === 0, sec = Math.round((Date.now() - cur.started) / 1000), sx0 = stats(), firstTime = !sx0.last[it.id];
+  document.querySelectorAll(".opt").forEach(b => { const n = Number(b.dataset.topt); b.disabled = true; if (n === 0) b.classList.add("right"); else if (n === i) b.classList.add("wrong"); else b.classList.add("dim"); });
+  const combo = ok ? sx0.combo + 1 : 0;
+  const xp = ok ? (firstTime ? 10 : 4) + (combo >= 3 ? 2 : 0) : (firstTime ? 2 : 1);
+  record({id: it.id, lv: 0, type:"choice", kind:"story", tag:"物語", industry: D.avg.name, ok, sec, answer: cur.picked, xp});
+  cur.dir = cur.qd; cur.step = D.story.panels.length - 1;
+  $("#sbody").hidden = false; renderStory(true);
+  const sx = stats(), nx = nextStory(), s = storyState();
+  if (ok) confetti();
+  const nextBtn = nx ? `<button class="btn" data-act="story">次の物語へ</button>` : (s.fresh.length ? `<button class="btn" data-act="storymore">もう1話読む<small>きょうの分は完了</small></button>` : "");
+  $("#result").innerHTML = `<div class="verdict"><div class="badge ${ok ? "" : "ng"}">${ok ? "正解" : "おしい"}</div><div><h2>${ok ? (combo >= 3 ? combo + "連続正解！" : "お見事！") : "物語でもう一度"}</h2><div class="gain">経験値 +${xp}${sx.lv > sx0.lv ? "　レベルアップ！ Lv" + sx.lv + " " + esc(sx.rank) : ""}</div></div></div>
+    <div class="card"><h3>${esc(it.label)}：一言でいうと</h3>${["up", "down"].map(d => `<div class="memo">${esc(it[d].btn)}：${esc(it[d].m)}</div>`).join("")}
+      <p class="note" style="margin:10px 0 0">${esc(D.story.note)}</p>${avgSrc(cur.fig)}</div>
+    <div class="row">${nextBtn}<button class="btn white" data-act="streplay">もう一度読む</button><button class="btn white" data-act="storylist">物語の一覧</button><button class="btn white" data-act="home">ホームへ</button></div>`;
+  renderChat();
+  $("#quiz").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"start"});
+}
+function viewStoryList(){
+  cur = null;
+  const s = storyState(), by = {}; s.info.forEach(x => { by[x.it.id] = x; });
+  const body = D.avg.chapters.map((c, ci) => { const its = D.story.items.filter(it => storyFig(it).ch === c.id);
+    return `<div class="card"><div class="qhead"><span class="tag">第${ci + 1}章</span><h2 style="font-size:20px">${esc(c.name)}</h2></div>
+    ${its.map(it => { const x = by[it.id], can = x.n > 0 || x.open;
+      return `<button class="figrow ${can ? "" : "lock"}" ${can ? `data-story="${it.id}"` : "disabled"}><span class="nm"><b>${esc(it.label)}</b><span class="note">${x.n ? esc(it.up.btn + "：" + it.up.m) : (can ? "読めます" : esc(D.avg.name) + "でこの数字を覚えると開く")}</span></span>${x.n ? `<span class="pips"><i class="${x.last.ok ? "ok" : "ng"}"></i></span>` : ""}</button>`; }).join("")}</div>`; }).join("");
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">物語の一覧</span></div>
+    ${talk(D.charas[D.avg.chara], "うちの数字が上がったら、下がったら。社内で何が起きるかを、20話にまとめてあります。読んだ物語は、押すともう一度読めますよ。")}
+    ${body}
+    <div class="card"><h3>登場人物</h3><ul class="cast">${D.story.cast.map(x => `<li><b>${esc(x.name)}</b>　${esc(x.role)}</li>`).join("")}</ul>
+      <p class="note" style="margin:10px 0 0;color:var(--ink)">${esc(D.story.note)}</p></div>`;
+  window.scrollTo(0, 0);
+}
+// おさらい：場面 → どの数字がどう動いたか。読んだ物語からまぜて出す
+function startStoryReview(){
+  const s = storyState(); if (s.read.length < 2) return viewHome();
+  cur = {kind:"sreview", list: shuffle(s.read.length).slice(0, REVIEW_N).map(i => s.read[i].it), i: 0, res: []};
+  reviewShow();
+}
+function reviewShow(){
+  const it = cur.list[cur.i], qd = Math.random() < .5 ? "up" : "down", letters = "ABCD";
+  cur.q = it; cur.it = it; cur.qd = qd; cur.done = false; cur.started = Date.now(); cur.order = shuffle(4);
+  cur.opts = [it.label + "が" + it[qd].word, it.label + "が" + it[storyOther(qd)].word].concat(it.opts);
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">やめる</button><span class="pill">おさらい ${cur.i + 1}/${cur.list.length}</span></div>
+    <div class="card"><div class="qhead"><span class="tag">${esc(D.story.name)}</span><h2 style="font-size:20px">この場面は、どの数字がどう動いた？</h2></div>
+      <div class="sqbox">${esc(it[qd].qs)}</div>
+      <div class="opts g2">${cur.order.map((i, n) => `<button class="opt" data-ropt="${i}"><span class="k">${letters[n]}</span><span>${esc(cur.opts[i])}</span></button>`).join("")}</div>
+      <div id="rres"></div></div>`;
+  window.scrollTo(0, 0);
+}
+function answerReview(i){
+  if (!cur || cur.kind !== "sreview" || cur.done) return; cur.done = true;
+  const it = cur.it, ok = i === 0, sec = Math.round((Date.now() - cur.started) / 1000), lastQ = cur.i === cur.list.length - 1;
+  document.querySelectorAll(".opt").forEach(b => { const n = Number(b.dataset.ropt); b.disabled = true; if (n === 0) b.classList.add("right"); else if (n === i) b.classList.add("wrong"); else b.classList.add("dim"); });
+  record({id: it.id, lv: 0, type:"choice", kind:"story", tag:"おさらい", industry: D.avg.name, ok, sec, answer: cur.opts[i], xp: ok ? 3 : 0});
+  cur.res.push({it, ok, qd: cur.qd});
+  $("#rres").innerHTML = `<div class="memo" style="margin-top:16px">${ok ? "正解。" : "おしい。"}${esc(it.label)}が${esc(it[cur.qd].word)}：${esc(it[cur.qd].m)}</div>
+    <div class="row"><button class="btn" data-act="rnext">${lastQ ? "結果を見る" : "つぎへ"}</button></div>`;
+  $("#rres").scrollIntoView({behavior: reduced() ? "auto" : "smooth", block:"nearest"});
+}
+function reviewNext(){
+  if (!cur || cur.kind !== "sreview" || !cur.done) return;
+  cur.i++;
+  if (cur.i < cur.list.length) return reviewShow();
+  const r = cur.res, okN = r.filter(x => x.ok).length, miss = r.filter(x => !x.ok);
+  if (okN === r.length) confetti();
+  $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">おさらいの結果</span></div>
+    ${talk(D.charas[D.avg.chara], okN === r.length ? "いやあ、お見事。場面を聞いただけで、数字の動きが浮かんでいますな。" : "おつかれさまでした。まちがえた物語は、もう一度読んでおくと残りやすいですよ。")}
+    <div class="stats"><div class="stat"><b>${okN}<small style="font-size:15px">/${r.length}</small></b><span>正解</span></div><div class="stat"><b>${r.length - okN}</b><span>まちがい</span></div><div class="stat"><b>${storyState().read.length}<small style="font-size:15px">/${D.story.items.length}</small></b><span>読んだ物語</span></div></div>
+    ${miss.length ? `<div class="card"><h3>もう一度読んでおく物語</h3>${miss.map(x => `<button class="figrow" data-story="${x.it.id}"><span class="nm"><b>${esc(x.it.label)}</b><span class="note">${esc(x.it[x.qd].btn + "：" + x.it[x.qd].m)}</span></span></button>`).join("")}</div>` : ""}
+    <div class="row"><button class="btn" data-act="streview">もう一度</button><button class="btn white" data-act="home">ホームへ</button></div>`;
+  cur = null;
+  window.scrollTo(0, 0);
+}
+
 /* ---------- 画面：ホーム ---------- */
 function viewHome(){
   cur = null;
@@ -590,6 +776,7 @@ function viewHome(){
     <div class="stats"><div class="stat"><b>${sx.streak}</b><span>日連続</span></div><div class="stat"><b>${sx.rate === null ? "—" : sx.rate + "<small style='font-size:15px'>%</small>"}</b><span>正答率</span></div><div class="stat"><b>${cleared}<small style="font-size:15px">/${D.stages.length}</small></b><span>制覇した業種</span></div></div>
     <div class="week" aria-label="直近7日">${week}</div>
     ${avgCard()}
+    ${D.story ? storyCard() : ""}
     <div class="two">
       ${nd ? `<button class="btn purple" data-act="quest">相場クエストに挑む<small>${esc(nd.st.name)}の${esc(D.charas[nd.st.chara].name)}社長が待っている</small></button>` : `<button class="btn purple" data-act="map">相場クエストは全制覇！<small>地図から解き直せます</small></button>`}
       ${nm ? `<button class="btn blue" data-act="main">決算書を読みとく<small>本編 ${mainDone}/${D.questions.length}問</small></button>` : `<button class="btn blue" data-act="mainlist">決算書を読みとく<small>本編は全問クリア。解き直す</small></button>`}
@@ -598,7 +785,7 @@ function viewHome(){
     ${S.gasUrl ? "" : `<p class="note" style="margin-top:18px;color:var(--ink)">記録先が未設定です。成績はこの端末にだけ残ります。設定から登録できます。</p>`}
     ${S.queue.length ? `<p class="note" style="color:var(--ink)">未送信の記録が${S.queue.length}件あります。次に解いたときに再送します。</p>` : ""}
     ${S.gasUrl && S.answers.some(a => !a.sy) ? `<p class="note" style="color:var(--ink)">ほかの端末へまだ送れていない成績が${S.answers.filter(a => !a.sy).length}件あります。通信できるときに自動で送ります。</p>` : ""}
-    <p class="note" style="margin-top:18px;color:var(--ink)">${APP_VERSION}　${esc(D.avg.name)}の数字${D.avg.figs.length}個　相場クエスト${D.drill.length}問　本編${D.questions.length}問</p>`;
+    <p class="note" style="margin-top:18px;color:var(--ink)">${APP_VERSION}　${esc(D.avg.name)}の数字${D.avg.figs.length}個${D.story ? "　" + esc(D.story.name) + D.story.items.length + "話" : ""}　相場クエスト${D.drill.length}問　本編${D.questions.length}問</p>`;
 }
 
 /* ---------- 画面：地図 ---------- */
@@ -834,9 +1021,19 @@ function viewMainList(){
 
 /* ---------- Claudeに聞く ---------- */
 function chatCtx(){
-  const q = cur.q, after = cur.done, c = {"段階": after ? "回答後" : "回答前"};
+  const q = cur.q, after = cur.done || cur.kind === "story", c = {"段階": after ? "回答後" : "回答前"};
   const benchText = st => Object.keys(st.bench).map(k => D.metrics[k].label + " " + mfmt(k, st.bench[k])).join("、");
   const allText = () => Object.keys(D.all).map(k => D.metrics[k].label + " " + mfmt(k, D.all[k])).join("、");
+  if (cur.kind === "story") {
+    const it = cur.it, f = cur.fig, pan = d => D.story.panels.map(x => x[1] + "：" + it[d][x[0]]);
+    c["種類"] = D.story.name + "（平均的な中小企業「" + D.avg.name + "」の数字が上がる・下がると、会社で何が起きるかを物語で学ぶ）";
+    c["指標"] = it.label; c["平均の値"] = f.label + " " + f.disp; c["平均の値の確認状況"] = D.avg.status[f.status].long;
+    c["物語：" + it.up.btn + "（" + it.up.toText + "）"] = pan("up"); c["物語：" + it.down.btn + "（" + it.down.toText + "）"] = pan("down");
+    c["注意"] = D.story.note; c["登場人物"] = D.story.cast.map(x => x.name + "（" + x.role + "）");
+    c["全産業の相場"] = allText(); c["相場の出典"] = D.avg.about;
+    if (cur.done) { c["問題"] = cur.question; c["選択肢"] = cur.opts; c["正解"] = cur.opts[0]; c["受講者の回答"] = cur.picked; }
+    return c;
+  }
   if (cur.kind === "scene") {
     const f = cur.fig;
     c["種類"] = D.avg.name + "（平均的な中小企業の数字を、場面の絵で覚える）"; c["指標"] = f.label; c["社長の言葉"] = f.line; c["問題"] = f.question; c["選択肢"] = f.options;
@@ -877,15 +1074,17 @@ function chatCtx(){
   return c;
 }
 function renderChat(){
-  const el = $("#chat"); if (!el || !cur || cur.kind === "quick") return;
-  const after = cur.done, box = $("#askbox"), draft = box ? box.value : "";
+  const el = $("#chat"); if (!el || !cur || cur.kind === "quick" || cur.kind === "sreview") return;
+  const story = cur.kind === "story";
+  if (story && cur.quiz && !cur.done) { el.innerHTML = ""; return; }   // 最後の1問のあいだは閉じる
+  const after = cur.done || story, box = $("#askbox"), draft = box ? box.value : "";
   if (!after && !cur.chatOpen) { el.innerHTML = `<button class="hint" data-act="openchat">Claudeにヒントを聞く</button>`; return; }
   if (!S.gasUrl) { el.innerHTML = `<div class="card chat"><h3>Claudeに聞く</h3><p class="note" style="margin:6px 0 0">設定で記録先を登録すると、ここでClaudeに質問できます。</p></div>`; return; }
   const sugg = after
-    ? (cur.kind === "scene" ? ["なぜこのくらいの数字になるの？", "実務ではこの数字をどう使う？", "ほかの数字とどうつながる？"] : cur.kind === "drill" ? ["なぜこの相場になるの？", "実務ではこの数字をどう使う？", "社長にまず何を聞く？"] : ["どの順番で数字を見ればよかった？", "社長にまず何を聞く？", "打ち手を1つ挙げるなら？"])
+    ? (story ? ["なぜそうなるの？", "決算書のどこに表れる？", "社長はまず何をする？"] : cur.kind === "scene" ? ["なぜこのくらいの数字になるの？", "実務ではこの数字をどう使う？", "ほかの数字とどうつながる？"] : cur.kind === "drill" ? ["なぜこの相場になるの？", "実務ではこの数字をどう使う？", "社長にまず何を聞く？"] : ["どの順番で数字を見ればよかった？", "社長にまず何を聞く？", "打ち手を1つ挙げるなら？"])
     : ["ヒントをください", "どこから見ればいい？"];
   const msgs = cur.chat.map(m => `<div class="who" style="${m.role === "user" ? "text-align:right" : ""}">${m.role === "user" ? "あなた" : "Claude"}</div><div class="msg ${m.role}">${esc(m.content)}</div>`).join("");
-  el.innerHTML = `<div class="card chat"><div class="qhead"><h3>Claudeに聞く</h3><span class="note">${after ? "この問題について何でも質問できます" : "答えは言わずにヒントを出します"}</span></div>
+  el.innerHTML = `<div class="card chat"><div class="qhead"><h3>Claudeに聞く</h3><span class="note">${story ? "この物語について何でも質問できます" : after ? "この問題について何でも質問できます" : "答えは言わずにヒントを出します"}</span></div>
     <div id="msgs">${msgs}${cur.chatBusy ? `<div class="who">Claude</div><div class="msg assistant">考え中…</div>` : ""}</div>
     <div class="chips">${sugg.map(t => `<button class="chip" data-ask="${esc(t)}">${esc(t)}</button>`).join("")}</div>
     <div class="ask"><textarea id="askbox" rows="2" placeholder="質問を書く" autocomplete="off"></textarea><button class="btn green" data-act="ask" ${cur.chatBusy ? "disabled" : ""}>送る</button></div>
@@ -945,7 +1144,7 @@ function cleanAnswer(o){
   if (!o || typeof o !== "object") return null;
   const id = String(o.id || ""), at = String(o.at || ""), date = String(o.date || "");
   if (!id || !/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(at) || !/^\d{4}-\d\d-\d\d$/.test(date)) return null;
-  const a = {id, lv: Number(o.lv) || 0, type: o.type === "essay" ? "essay" : "choice", kind: o.kind === "drill" || o.kind === "scene" ? o.kind : "main",
+  const a = {id, lv: Number(o.lv) || 0, type: o.type === "essay" ? "essay" : "choice", kind: o.kind === "drill" || o.kind === "scene" || o.kind === "story" ? o.kind : "main",
     tag: String(o.tag || ""), industry: String(o.industry || ""), sec: Number(o.sec) || 0, date, at, sy: 1};
   if (a.type === "choice") a.ok = !!o.ok; else a.score = Math.max(0, Math.min(100, Math.round(Number(o.score) || 0)));
   if (o.self) a.self = true;
@@ -1006,7 +1205,7 @@ async function saveCfg(){
   catch(e) { $("#cfgmsg").innerHTML = `<span class="err">つながりません：${esc(e.message)}。URLとデプロイの公開範囲を確かめてください。</span>`; }
 }
 function viewHistory(){
-  const title = id => { const f = D.avg.figs.find(x => x.id === id); if (f) return D.avg.name + "：" + f.label; const m = D.questions.find(x => x.id === id); if (m) return m.title; const d = D.drill.find(x => x.id === id); if (d) return D.stages.find(s => s.id === d.stage).name + "：" + D.metrics[d.metric].label; return id; };
+  const title = id => { const f = D.avg.figs.find(x => x.id === id); if (f) return D.avg.name + "：" + f.label; const st = D.story && D.story.items.find(x => x.id === id); if (st) return D.story.name + "：" + st.label; const m = D.questions.find(x => x.id === id); if (m) return m.title; const d = D.drill.find(x => x.id === id); if (d) return D.stages.find(s => s.id === d.stage).name + "：" + D.metrics[d.metric].label; return id; };
   const rows = S.answers.slice().reverse().slice(0, 200).map(a => `<tr><td>${esc(a.date.slice(5).replace("-", "/"))}</td><td>${esc(title(a.id))}<br><span class="note">${esc(a.tag || "")}</span></td><td>${esc(a.type === "choice" ? (a.ok ? "正解" : "不正解") : (a.score + "点" + (a.self ? "（自己採点）" : "")))}</td></tr>`).join("");
   $("#app").innerHTML = `<div class="bar"><button class="pill" data-act="home">もどる</button><span class="pill">記録</span></div><div class="card"><table class="hist">${rows}</table></div>`;
   window.scrollTo(0, 0);
@@ -1020,6 +1219,10 @@ document.addEventListener("click", e => {
   if (d.mopt !== undefined) return answerMain(Number(d.mopt));
   if (d.sopt !== undefined) return answerScene(Number(d.sopt));
   if (d.kopt !== undefined) return answerQuick(Number(d.kopt));
+  if (d.topt !== undefined) return answerStory(Number(d.topt));
+  if (d.ropt !== undefined) return answerReview(Number(d.ropt));
+  if (d.story) { const it = D.story.items.find(x => x.id === d.story); return startStory(it, S.answers.some(a => a.id === it.id)); }
+  if (d.dir) return storyDir(d.dir);
   if (d.fig) { const f = D.avg.figs.find(x => x.id === d.fig); return startScene(f, false, S.answers.some(a => a.id === f.id)); }
   if (d.stage) return viewStage(d.stage);
   if (d.drill) return startDrill(D.drill.find(q => q.id === d.drill));
@@ -1040,6 +1243,16 @@ document.addEventListener("click", e => {
     case "replay": return startScene(cur.fig, false, true);
     case "avgmap": return viewAvgMap();
     case "quick": return startQuick();
+    case "story": { const it = nextStory(); return it ? startStory(it) : viewHome(); }
+    case "storymore": { storyMoreDay = today(); const it = nextStory(); return it ? startStory(it) : viewHome(); }
+    case "stnext": return storyMove(1);
+    case "stprev": return storyMove(-1);
+    case "stother": return storyDir(storyOther(cur.dir), true);
+    case "stquiz": return storyQuiz();
+    case "streplay": return startStory(cur.it, true);
+    case "storylist": return viewStoryList();
+    case "streview": return startStoryReview();
+    case "rnext": return reviewNext();
     case "map": return viewMap();
     case "scrolls": return viewScrolls();
     case "quest": { const n = nextDrill(stats()); return n ? startDrill(n.q) : viewMap(); }
